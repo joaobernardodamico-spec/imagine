@@ -19,15 +19,6 @@ h2{font-size:1.9rem;margin-bottom:18px;color:var(--navy)}
 p+p{margin-top:12px}
 .mudo{color:var(--mudo)}
 
-.capa{background:var(--navy);color:#fff;padding:40px 0 64px;border:0}
-.capa .topo{display:flex;justify-content:space-between;align-items:center;margin-bottom:72px}
-.capa .topo img{height:44px}
-.capa .topo span{font-size:.9rem;opacity:.8}
-.capa h1{font-size:clamp(2.2rem,6vw,3.6rem);margin:12px 0 18px}
-.capa h1 em{font-style:normal;color:var(--sky)}
-.capa p{opacity:.85;max-width:52ch}
-.capa .meta{display:flex;flex-wrap:wrap;gap:28px;margin-top:40px;font-size:.92rem}
-.capa .meta b{display:block;font-family:Sora,sans-serif;color:var(--sky);font-size:.8rem}
 
 .diag{display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:start}
 .diag ul{list-style:none;display:grid;gap:14px;margin-top:8px}
@@ -81,17 +72,11 @@ td:last-child,th:last-child{text-align:right;white-space:nowrap;font-weight:600}
 .cond li{padding-left:22px;position:relative}
 .cond li:before{content:"→";position:absolute;left:0;color:var(--azul)}
 
-.fim{background:var(--navy);color:#fff;border:0;text-align:center;padding:64px 0}
-.fim h2{color:#fff}
-.fim p{opacity:.85;max-width:50ch;margin:0 auto}
-.fim .validade{display:inline-block;margin-top:24px;background:var(--sky);color:var(--navy);font:700 .95rem Sora,sans-serif;padding:10px 18px}
-.fim img{height:36px;margin:40px auto 0;display:block;opacity:.9}
 
 @media print{
   body{background:#fff;font-size:12.5px}
   section{padding:28px 0;break-inside:avoid}
-  .capa,.fim{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .demo a{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .demo a{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 .fortes{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:8px 0 24px}
 .fortes div{background:#fff;border:1px solid var(--fio);padding:16px}
@@ -126,22 +111,68 @@ td:last-child,th:last-child{text-align:right;white-space:nowrap;font-weight:600}
 .cx small{display:block;margin-top:10px;color:var(--mudo);font-size:.8rem}
 @media(max-width:600px){.cx ul{grid-template-columns:1fr}.semanas{font-size:.65rem}.barra div{font-size:.7rem;padding:0 6px}}
 @media print{.barra div,.pino,.tag,.final .pino{-webkit-print-color-adjust:exact;print-color-adjust:exact}.trilha>li{break-inside:avoid}}
+.cheia{background:var(--navy);color:#fff;border:0;min-height:100vh;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:64px 24px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.cheia .miolo{position:relative;z-index:1;max-width:720px;display:flex;flex-direction:column;align-items:center}
+.orb{position:absolute;border-radius:50%;border:1.5px solid rgba(89,198,254,.25)}
+.o1{width:720px;height:720px;top:-360px;right:-260px}
+.o2{width:520px;height:520px;bottom:-300px;left:-200px;background:radial-gradient(circle,rgba(59,150,234,.35),transparent 70%);border:0}
+.o3{width:1000px;height:1000px;top:50%;left:50%;transform:translate(-50%,-50%);border-color:rgba(255,255,255,.06)}
+.duo{display:flex;align-items:center;gap:22px;margin-bottom:44px}
+.duo .imagine{height:46px;filter:brightness(0) invert(1)}
+.duo .x{font:600 1.6rem Sora,sans-serif;color:var(--sky)}
+.duo .cliente{background:var(--cream);padding:10px 16px;border-radius:12px;line-height:0}
+.duo .cliente img{height:54px;mix-blend-mode:multiply}
+.chip{display:inline-block;border:1px solid rgba(89,198,254,.6);color:var(--sky);font:600 .85rem Sora,sans-serif;padding:7px 16px;border-radius:999px;margin-bottom:24px}
+.cheia h1{font-size:clamp(2.4rem,6.5vw,4rem);margin-bottom:22px}
+.cheia h1 em{font-style:normal;color:var(--sky)}
+.cheia p{opacity:.85;max-width:50ch;font-size:1.05rem}
+.capa .meta{display:grid;grid-template-columns:repeat(4,auto);gap:0;margin-top:48px;border-top:1px solid rgba(255,255,255,.2);padding-top:24px}
+.capa .meta div{padding:0 22px;font-size:.92rem;border-left:1px solid rgba(255,255,255,.15)}
+.capa .meta div:first-child{border-left:0}
+.capa .meta b{display:block;font-family:Sora,sans-serif;color:var(--sky);font-size:.78rem;margin-bottom:2px}
+.pe{position:absolute;bottom:28px;left:0;right:0;font-size:.85rem;opacity:.6;letter-spacing:.04em}
+.resumo{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:40px 0 28px;width:100%;max-width:560px}
+.resumo div{background:rgba(255,255,255,.07);border:1px solid rgba(89,198,254,.3);padding:18px 10px;border-radius:12px}
+.resumo b{display:block;font:700 1.5rem Sora,sans-serif;color:var(--sky)}
+.resumo span{font-size:.85rem;opacity:.8}
+.fim .validade{display:inline-block;background:var(--sky);color:var(--navy);font:700 .95rem Sora,sans-serif;padding:12px 22px;border-radius:999px}
+.assina{margin-top:44px;padding-top:18px;border-top:1px solid rgba(255,255,255,.2);min-width:280px}
+.assina b{display:block;font-family:Sora,sans-serif}
+.assina span{font-size:.85rem;opacity:.7}
+.logo-fim{position:absolute;bottom:32px;height:34px;filter:brightness(0) invert(1);opacity:.85}
+@media(max-width:600px){.capa .meta{grid-template-columns:1fr 1fr;gap:16px 0}.capa .meta div:nth-child(3){border-left:0}.duo .imagine{height:32px}.duo .cliente img{height:40px}}
+@page{size:A4;margin:0}
+@media print{
+  .cheia{min-height:0;height:297mm;page-break-after:always;break-after:page;padding:0 18mm}
+  .fim.cheia{page-break-before:always;break-before:page;page-break-after:auto}
+  section:not(.cheia){padding:22px 16mm}
+  section:not(.cheia) .pg{padding:0}
+  .cheia h1{font-size:46px}
+}
 </style>
 </head>
 <body>
 
-<section class="capa"><div class="pg">
-  <div class="topo"><img src="../../assets/img/logo.png" alt="IMAGINE Concept" style="filter:brightness(0) invert(1)"><span>Proposta comercial</span></div>
-  <div class="rot" style="color:var(--sky)">Para Ricardo · Fogão a Lenha Restaurante</div>
-  <h1>Um site à altura de <em>5 mil avaliações</em>.</h1>
-  <p>Site novo, cardápio digital e presença no Google arrumada, com domínio e arquivos no nome de vocês. No ar antes da virada do ano.</p>
-  <div class="meta">
-    <div><b>Data</b>27 de novembro de 2026</div>
-    <div><b>Início</b>Até 2 dias úteis após o aceite</div>
-    <div><b>Entrega</b>Até 30/12</div>
-    <div><b>Validade</b>Quinta, 03/12, às 18h</div>
+<section class="capa cheia">
+  <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+  <div class="miolo">
+    <div class="duo">
+      <img class="imagine" src="../../assets/img/logo.png" alt="IMAGINE Concept">
+      <span class="x">×</span>
+      <span class="cliente"><img src="img/logo.webp" alt="Fogão a Lenha"></span>
+    </div>
+    <span class="chip">Proposta comercial · Site e presença digital</span>
+    <h1>Um site à altura de<br><em>5 mil avaliações</em>.</h1>
+    <p>Site novo, cardápio digital e presença no Google arrumada, com domínio e arquivos no nome de vocês. No ar antes da virada do ano.</p>
+    <div class="meta">
+      <div><b>Para</b>Ricardo · Fogão a Lenha</div>
+      <div><b>Data</b>27/11/2026</div>
+      <div><b>Entrega</b>Até 30/12</div>
+      <div><b>Validade</b>Quinta, 03/12, 18h</div>
+    </div>
   </div>
-</div></section>
+  <div class="pe">imagineconcept.com.br</div>
+</section>
 
 <section><div class="pg">
   <div class="rot">01 · Diagnóstico inicial</div>
@@ -300,12 +331,22 @@ td:last-child,th:last-child{text-align:right;white-space:nowrap;font-weight:600}
   </ul>
 </div></section>
 
-<section class="fim"><div class="pg">
-  <h2>Vamos fechar o ano com o site no ar?</h2>
-  <p>Para começar, é só responder com o pacote escolhido. A gente já marca o levantamento de conteúdo da Etapa 1.</p>
-  <span class="validade">Proposta válida até quinta, 03/12, às 18h</span>
-  <img src="../../assets/img/logo.png" alt="IMAGINE Concept" style="filter:brightness(0) invert(1)">
-</div></section>
+<section class="fim cheia">
+  <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+  <div class="miolo">
+    <span class="chip">Próximo passo</span>
+    <h1>Vamos fechar o ano<br>com o <em>site no ar</em>?</h1>
+    <p>Para começar, é só responder com o pacote escolhido. Em até 2 dias úteis marcamos o levantamento de conteúdo da Etapa 1.</p>
+    <div class="resumo">
+      <div><b>~1 mês</b><span>de projeto</span></div>
+      <div><b>30/12</b><span>site no ar</span></div>
+      <div><b>R$ 9.900</b><span>a partir de</span></div>
+    </div>
+    <span class="validade">Proposta válida até quinta, 03/12, às 18h</span>
+    <div class="assina"><b>João Bernardo</b><span>Designer e gestor do projeto · IMAGINE Concept</span></div>
+  </div>
+  <img class="logo-fim" src="../../assets/img/logo.png" alt="IMAGINE Concept">
+</section>
 
 </body>
 </html>
