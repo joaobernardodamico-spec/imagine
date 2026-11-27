@@ -105,6 +105,27 @@ td:last-child,th:last-child{text-align:right;white-space:nowrap;font-weight:600}
 .ano{position:absolute;top:-11px;left:12px;background:var(--mudo);color:#fff;font:600 .75rem Sora,sans-serif;padding:3px 10px}
 .ano.alerta{background:var(--vinho)}.ano.novo{background:var(--navy)}
 @media(max-width:720px){.fortes{grid-template-columns:1fr 1fr}.linha{grid-template-columns:1fr}}
+.barra{display:grid;grid-template-columns:1fr 3fr 1fr;gap:4px;margin-top:28px}
+.barra div{height:34px;display:flex;align-items:center;padding:0 12px;color:#fff;font:600 .8rem Sora,sans-serif}
+.b1{background:var(--sky);color:var(--navy)!important}.b2{background:var(--azul)}.b3{background:var(--navy)}
+.semanas{display:grid;grid-template-columns:repeat(5,1fr);font-size:.78rem;color:var(--mudo);margin:6px 0 36px}
+.trilha{list-style:none;position:relative;display:grid;gap:22px}
+.trilha:before{content:"";position:absolute;left:23px;top:24px;bottom:24px;width:2px;background:repeating-linear-gradient(var(--azul) 0 6px,transparent 6px 12px)}
+.trilha>li{display:grid;grid-template-columns:48px 1fr;gap:20px;position:relative}
+.pino{width:48px;height:48px;border-radius:50%;background:#fff;border:2px solid var(--azul);color:var(--navy);display:grid;place-items:center;font:700 1.2rem Sora,sans-serif;z-index:1}
+.final .pino{background:var(--navy);border-color:var(--navy);color:#fff}
+.cx{background:#fff;border:1px solid var(--fio);padding:22px 24px}
+.final .cx{border:2px solid var(--navy)}
+.cab{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.cab h3{font-size:1.15rem;color:var(--navy)}
+.tag{background:var(--cream);color:var(--navy);font:600 .78rem Sora,sans-serif;padding:4px 10px}
+.cx p{color:var(--mudo)}
+.cx ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;margin-top:12px;font-size:.92rem}
+.cx ul li{padding-left:20px;position:relative}
+.cx ul li:before{content:"✓";position:absolute;left:0;color:var(--azul);font-weight:700}
+.cx small{display:block;margin-top:10px;color:var(--mudo);font-size:.8rem}
+@media(max-width:600px){.cx ul{grid-template-columns:1fr}.semanas{font-size:.65rem}.barra div{font-size:.7rem;padding:0 6px}}
+@media print{.barra div,.pino,.tag,.final .pino{-webkit-print-color-adjust:exact;print-color-adjust:exact}.trilha>li{break-inside:avoid}}
 </style>
 </head>
 <body>
@@ -152,15 +173,49 @@ td:last-child,th:last-child{text-align:right;white-space:nowrap;font-weight:600}
     </figure>
   </div>
   <small class="mudo" style="display:block;margin-top:10px">Fonte das duas primeiras imagens: arquivo público web.archive.org (fogaoalenharestaurante.com.br). Além disso, o botão "Site" do Google aponta para um segundo endereço, fogaoalenhacuritiba.com.br, que mostra só uma página genérica.</small>
-
-  <div class="demo">
-    <div><b style="font-family:Sora,sans-serif">A prévia é o ponto de partida</b><br><span class="mudo">A versão final vai incorporar os sites de referência que o Ricardo vai enviar.</span></div>
-    <a href="https://www.imagineconcept.com.br/demos/fogao-a-lenha/">Ver a prévia</a>
-  </div>
 </div></section>
 
 <section><div class="pg">
-  <div class="rot">02 · Investimento</div>
+  <div class="rot">02 · Cronograma</div>
+  <h2>Do primeiro contato ao site no ar</h2>
+  <p class="mudo">Cerca de um mês de projeto, dividido em três etapas. Começamos em até 2 dias úteis após o aceite.</p>
+  <div class="barra">
+    <div class="b1"><span>Etapa 1</span></div>
+    <div class="b2"><span>Etapa 2</span></div>
+    <div class="b3"><span>Etapa 3</span></div>
+  </div>
+  <div class="semanas"><span>Semana 1</span><span>Semana 2</span><span>Semana 3</span><span>Semana 4</span><span>Até 30/12</span></div>
+  <ol class="trilha">
+    <li>
+      <span class="pino">1</span>
+      <div class="cx">
+        <div class="cab"><h3>Conteúdo e referências</h3><span class="tag">1ª semana</span></div>
+        <p>Reunimos tudo o que o site precisa e entendemos o gosto de vocês.</p>
+        <ul><li>Preços e pratos detalhados</li><li>Período da noite e espaço kids</li><li>Fotos da casa e do buffet</li><li>Análise dos sites de referência do Ricardo</li></ul>
+      </div>
+    </li>
+    <li>
+      <span class="pino">2</span>
+      <div class="cx">
+        <div class="cab"><h3>Desenvolvimento e ajustes</h3><span class="tag">2ª a 4ª semana</span></div>
+        <p>Produção completa do site novo, da hospedagem à última página, com rodadas de ajuste junto com vocês.</p>
+        <ul><li>Design final e cardápio digital</li><li>Versão para celular</li><li>Painel de administrador*</li><li>Ajustes com o restaurante</li></ul>
+        <small>O prazo pode adiantar ou atrasar conforme o envio dos conteúdos. *Pacote Completo.</small>
+      </div>
+    </li>
+    <li class="final">
+      <span class="pino">3</span>
+      <div class="cx">
+        <div class="cab"><h3>Entrega e site no ar</h3><span class="tag">até 30/12</span></div>
+        <p>Site publicado para fechar o ano da melhor forma.</p>
+        <ul><li>Domínio configurado</li><li>Entrega dos arquivos</li><li>Demonstração do site</li><li>Treinamento no acesso de administrador</li></ul>
+      </div>
+    </li>
+  </ol>
+</div></section>
+
+<section><div class="pg">
+  <div class="rot">03 · Investimento</div>
   <h2>Duas formas de fazer</h2>
   <div class="pacotes">
     <div class="pac">
@@ -195,15 +250,7 @@ td:last-child,th:last-child{text-align:right;white-space:nowrap;font-weight:600}
   </div>
 </div></section>
 
-<section><div class="pg">
-  <div class="rot">03 · Cronograma</div>
-  <h2>Do primeiro contato ao site no ar</h2>
-  <div class="etapas">
-    <div class="etapa"><div class="data">1ª semana<small>Etapa 1</small></div><div><h3>Conteúdo e referências</h3><p class="mudo">Levantamento completo: preços, pratos detalhados, período da noite, espaço kids e fotos. Análise dos sites de referência enviados pelo Ricardo.</p></div></div>
-    <div class="etapa"><div class="data">2ª a 4ª semana<small>Etapa 2</small></div><div><h3>Desenvolvimento e ajustes</h3><p class="mudo">Produção completa do site novo, da hospedagem à última página, com rodadas de ajuste junto com vocês. O prazo pode adiantar ou atrasar conforme o envio dos conteúdos.</p></div></div>
-    <div class="etapa"><div class="data">Até 30/12<small>Etapa 3</small></div><div><h3>Entrega e site no ar</h3><p class="mudo">Entrega dos arquivos, demonstração e treinamento do responsável no acesso de administrador. Site no ar para fechar o ano da melhor forma.</p></div></div>
-  </div>
-</div></section>
+
 
 <section><div class="pg">
   <div class="rot">04 · Equipe</div>
@@ -255,7 +302,7 @@ td:last-child,th:last-child{text-align:right;white-space:nowrap;font-weight:600}
 
 <section class="fim"><div class="pg">
   <h2>Vamos fechar o ano com o site no ar?</h2>
-  <p>Para começar na segunda, é só responder com o pacote escolhido. A gente já marca o levantamento de conteúdo da Etapa 1.</p>
+  <p>Para começar, é só responder com o pacote escolhido. A gente já marca o levantamento de conteúdo da Etapa 1.</p>
   <span class="validade">Proposta válida até quinta, 03/12, às 18h</span>
   <img src="../../assets/img/logo.png" alt="IMAGINE Concept" style="filter:brightness(0) invert(1)">
 </div></section>
