@@ -543,12 +543,12 @@ body:not(.menu) .arena { background: radial-gradient(ellipse at 50% 60%, rgba(2,
 .table .opp { grid-template-columns: 40px; justify-items: center; padding: 6px 4px; gap: 2px; }
 .table .opp > div:not(.medal), .table .opp .hpv, .table .opp .bar { display: none; }
 .hpmini { font: 700 12px var(--display); color: #ffb3bd; }
-.table:hover .tbl { width: 250px; background: rgba(2,10,9,.95); border-color: var(--line); box-shadow: 0 20px 50px rgba(0,0,0,.6); }
-.table:hover .tbl > .label { display: flex; }
-.table:hover .opp { grid-template-columns: 40px 1fr auto; justify-items: stretch; padding: 6px 8px; gap: 8px; }
-.table:hover .opp > div:not(.medal), .table:hover .opp .hpv { display: block; }
-.table:hover .opp .bar { display: block; }
-.table:hover .hpmini { display: none; }
+.table.open .tbl { width: 250px; background: rgba(2,10,9,.95); border-color: var(--line); box-shadow: 0 20px 50px rgba(0,0,0,.6); }
+.table.open .tbl > .label { display: flex; }
+.table.open .opp { grid-template-columns: 40px 1fr auto; justify-items: stretch; padding: 6px 8px; gap: 8px; }
+.table.open .opp > div:not(.medal), .table.open .opp .hpv { display: block; }
+.table.open .opp .bar { display: block; }
+.table.open .hpmini { display: none; }
 .relic-dock { position: absolute; left: 0; bottom: 0; width: 70px; padding: 6px; justify-content: center; overflow: hidden; transition: width .22s; }
 .relic-dock .relic-t { display: none; }
 .relic-dock:hover { width: 250px; justify-content: flex-start; }
@@ -613,9 +613,9 @@ body:not(.menu) .arena { background: radial-gradient(ellipse at 50% 60%, rgba(2,
   .table { position: static; }
   .table .tbl { position: static; width: auto !important; display: flex; gap: 4px; overflow-x: auto; padding: 2px; background: none !important; border: 0 !important; box-shadow: none !important; }
   .table .opp { flex: none; }
-  .table:hover .opp { grid-template-columns: 40px; justify-items: center; padding: 6px 4px; }
-  .table:hover .opp > div:not(.medal), .table:hover .opp .hpv, .table:hover .opp .bar, .table:hover .tbl > .label { display: none; }
-  .table:hover .hpmini { display: block; }
+  .table.open .opp { grid-template-columns: 40px; justify-items: center; padding: 6px 4px; }
+  .table.open .opp > div:not(.medal), .table.open .opp .hpv, .table.open .opp .bar, .table.open .tbl > .label { display: none; }
+  .table.open .hpmini { display: block; }
   .relic-dock { position: fixed; left: 10px; bottom: 12px; width: 62px !important; z-index: 30; }
   .relic-dock .relic-t { display: none !important; }
   .relic { width: 46px; height: 46px; }
@@ -1020,3 +1020,28 @@ body:not(.menu)::after { background: radial-gradient(ellipse 75% 55% at 50% 40%,
 
 /* o Grimório só desliza quando abre (não a cada clique) */
 .grim:not(.anim) { animation: none; }
+
+/* ═════════════════════ v0.9: Taverna limpa: só a barra de cima e a coluna da direita; o resto flutua sobre o fundo ═════════════════════ */
+.table .tbl { cursor: pointer; }
+.ch-vira { display: flex; align-items: center; gap: 10px; padding: 0 0 12px; margin-bottom: 12px; border-bottom: 1px solid rgba(67,240,208,.14); }
+.ch-vira .mini { width: 34px; height: 54px; flex: none; border-radius: 3px; background: center / cover no-repeat; border: 1px solid var(--rc); box-shadow: 0 0 14px -2px var(--rc); }
+.ch-vira small { display: block; font: 600 9px var(--display); letter-spacing: .24em; text-transform: uppercase; color: var(--mute); }
+.ch-vira b { display: block; font: 700 15px/1.15 var(--serif); color: var(--ink); }
+.ch-vira span { display: block; margin-top: 3px; font-size: 10.5px; line-height: 1.4; color: var(--mute); }
+.ch-vira em { font-style: normal; color: var(--teal); }
+.ch-title small { font: 500 10px Sora; letter-spacing: 0; text-transform: none; color: var(--mute); margin-left: 6px; }
+@media (min-width: 761px) {
+  .topline, .portal, .counter-head > .label, .counter-head .tiers, .stage > .label.c { display: none; }
+  .handwrap { grid-template-columns: minmax(0, 1fr); }
+  .counter-head { justify-content: center; gap: 8px; }
+  .counter-head .btn { background: rgba(2,10,9,.5); backdrop-filter: blur(4px); }
+  .counter, body:not(.menu) .counter { background: none; border: 0; box-shadow: none; backdrop-filter: none; justify-content: center; padding: 8px 0 6px; }
+  .counter .shoprow { flex: none; }
+  .counter .spells { border-left: 0; padding-left: 10px; }
+  .slot-empty { visibility: hidden; }
+  .counter.frozen { box-shadow: none; }
+  .arena, body:not(.menu) .arena { background: none; border-color: transparent; box-shadow: none; }
+  .arena::before { display: none; }
+  .arena .hint { opacity: .6; }
+  body:not(.menu)::after { background: radial-gradient(ellipse 85% 70% at 50% 45%, transparent 55%, rgba(2,7,6,.4) 100%), linear-gradient(180deg, rgba(2,7,6,.5) 0%, transparent 12%, transparent 74%, rgba(2,7,6,.6) 100%); }
+}

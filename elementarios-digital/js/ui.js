@@ -173,7 +173,7 @@ function render() {
       </div>
     </header>
     <div class="main ${UI.grim ? '' : 'nogrim'}">
-      <aside class="table"><div class="tbl">${opponentsHTML()}</div>
+      <aside class="table ${UI.mesaOpen ? 'open' : ''}"><div class="tbl" data-act="mesa" title="${UI.mesaOpen ? 'Recolher a Mesa' : 'Ver a Mesa'}">${opponentsHTML()}</div>
         <div class="relic-dock ${hero.kind === 'ativo' ? (canHero ? 'ready' : 'spent') : ''}" style="--rc:${realmVar(hero.realm)}" ${hero.kind === 'ativo' ? 'data-act="hero"' : ''} title="${esc(hero.relicName)}: ${esc(hero.text)}">
           <div class="relic r-${hero.relic}" id="relic">${RELIC[hero.relic](p.terraPlayed % 3)}</div>
           <div class="relic-t"><b>${esc(hero.relicName)}</b>${hero.kind === 'ativo' ? (p.heroUsed ? 'usada nesta rodada' : 'clique para usar · ' + hero.cost + ' ouro') : hero.kind === 'carregável' ? (p.terraPlayed % 3) + '/3 cargas' : 'efeito passivo'}</div>
@@ -212,7 +212,7 @@ function render() {
 
         <div class="handwrap">
           <div class="portal sell" data-drop="sell">${ICON.sell()}Vender<br>ouro</div>
-          <div class="hand" data-drop="hand">${p.hand.map(m => (isSpell(m) ? spellCard(p, m, 'hand') : minionCard(m, 'hand', { act: 'play', ...trioOf(m) }))).join('') || '<span class="note">Mão vazia</span>'}</div>
+          <div class="hand" data-drop="hand">${p.hand.map(m => (isSpell(m) ? spellCard(p, m, 'hand') : minionCard(m, 'hand', { act: 'play', ...trioOf(m) }))).join('')}</div>
           <div class="portal burn" data-drop="burn">${ICON.burn()}Queimar<br>Éter</div>
         </div>
       </section>
@@ -241,7 +241,11 @@ function compHudHTML() {
   const ph = evaluatePoker(b);
   const pill = (icon, val, label, cls = '') => `<div class="pill ${cls}"><span class="pi">${icon}</span><b>${val}</b><small>${label}</small></div>`;
   const atk = b.reduce((a, m) => a + m.atk, 0), hp = b.reduce((a, m) => a + m.hp, 0);
-  let html = `<div class="ch-title">Sua build</div>
+  const vc = CARDS.find(c => c.tribe === G.vira.tribe && c.realm === G.vira.realm);
+  let html = `<div class="ch-vira" style="--rc:${realmVar(G.vira.realm)}"><div class="mini" style="background-image:url('${vc.art}')"></div>
+      <div><small>Vira</small><b>${TRIBES[G.vira.tribe].name} de ${REALMS[G.vira.realm].name}</b>
+      <span>Manilha <em>${TRIBES[G.manilha].name}</em> · +${CONFIG.manilhaBuff}/+${CONFIG.manilhaBuff} · feitiços de ${REALMS[G.vira.realm].name} −1 Éter</span></div></div>
+    <div class="ch-title">Sua build <small>arena ${b.length}/${CONFIG.boardSize}</small></div>
     <div class="ch-hand ${ph.hand.rank ? '' : 'none'}"><small>Combinação</small><b>${ph.hand.name}</b>${ph.cards.length ? `<span class="chips">${ph.cards.map(chipOf).join('')}</span>` : ''}
       <span class="ch-bonus">${ph.hand.rank ? ph.hand.text : 'Monte pares, sequências ou flush na arena.'}</span></div>
     <div class="pills">${pill('<i class="pa"></i>', atk, 'ataque')}${pill('<i class="ph"></i>', hp, 'vida')}</div>`;
@@ -718,6 +722,7 @@ document.addEventListener('click', e => {
   switch (act) {
     case 'end': SFX.click(); return endHumanTurn();
     case 'timer': UI.timerOn = !UI.timerOn; SFX.click(); return render();
+    case 'mesa': UI.mesaOpen = !UI.mesaOpen; SFX.click(); return render();
     case 'grim': UI.grim = !UI.grim; UI.grimAnim = UI.grim; SFX.click(); render(); UI.grimAnim = false; return;
     case 'ctier': UI.compTier = +el.dataset.t; SFX.click(); return render();
     case 'tab': UI.tab = el.dataset.tab; SFX.click(); return render();
@@ -729,7 +734,7 @@ document.addEventListener('click', e => {
     case 'reroll': return doAction(() => ACTIONS.reroll(p), 'Ouro insuficiente para renovar', { kind: 'reroll', sound: 'reroll' });
     case 'upgrade': {
       const r = doAction(() => ACTIONS.upgrade(p), 'Ouro insuficiente para subir', { sound: 'upgrade' });
-      if (r) { const t = $('.tiers'); if (t) FX.burst(t, '#43f0d0', true); FX.floatText(innerWidth / 2, innerHeight * 0.4, `Taverna ${p.tier}`, 'big'); }
+      if (r) { const t = $('#btn-up'); if (t) FX.burst(t, '#43f0d0', true); FX.floatText(innerWidth / 2, innerHeight * 0.4, `Taverna ${p.tier}`, 'big'); }
       return;
     }
     case 'hero': {
