@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" href="assets/ui/monograma.webp">
+  <link rel="icon" href="assets/ui/icone.png">
+  <link rel="apple-touch-icon" href="assets/ui/icone.png">
   <title>Elementarios Arena</title>
   <meta name="claude:search" content="Auto-battler de cartas no navegador, no estilo das arenas de recrutamento: você compra lacaios na Taverna, monta combinações de poker com os quatro elementos (Fogo, Água, Ar e Terra) e enfrenta 7 bots em combates automáticos. Tem Manilha, Vira, EVO de trincas, Grimório de consulta e um livro que abre cada carta. Visual de fantasia com cartas ilustradas.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,5 +25,14 @@
   <script src="js/sfx.js"></script>
   <script src="js/fx.js"></script>
   <script src="js/ui.js"></script>
+  <script>
+    // App do Windows/Mac (artefato instalado pelo Claude): usa o ícone do jogo na janela e nos atalhos.
+    if (window.claude && claude.use) claude.use('desktop').then(async d => {
+      if (!d || !d.app || !d.app.dock) return;
+      const blob = await (await fetch('assets/ui/icone.png')).blob();
+      const url = await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(blob); });
+      await d.app.dock.setIcon(url);
+    }).catch(e => console.warn('ícone do app:', e));
+  </script>
 </body>
 </html>
