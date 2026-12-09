@@ -1065,8 +1065,9 @@ $('#modal').addEventListener('click', e => {
 Scene.init();
 menu();
 
-// atalho de teste: ?teste=goblin começa com o Sneack (Goblin de Terra) na arena
-if (new URLSearchParams(location.search).get('teste') === 'goblin') {
+// atalhos de teste: ?teste=goblin ou #teste-goblin (o # funciona também no app/artefato)
+const TESTE = new URLSearchParams(location.search).get('teste') || (location.hash.match(/^#teste-(\w+)$/) || [])[1];
+if (TESTE === 'goblin') {
   beginGame('h-terra');
   const p = G.human;
   p.board = [makeMinion('terra-goblin'), makeMinion('fogo-bobo'), makeMinion('agua-goblin')];
@@ -1075,7 +1076,7 @@ if (new URLSearchParams(location.search).get('teste') === 'goblin') {
   toast('Teste: Sneack na arena. Clique em LUTAR');
 }
 
-if (new URLSearchParams(location.search).get('teste') === 'evo') {
+if (TESTE === 'evo') {
   beginGame('h-agua');
   const p = G.human;
   p.hand = [makeMinion('agua-bobo'), makeMinion('agua-bobo')];
