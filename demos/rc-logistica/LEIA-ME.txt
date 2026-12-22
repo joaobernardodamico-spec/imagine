@@ -1,0 +1,32 @@
+SITE RC LOGÍSTICA 3.0: COMO PUBLICAR
+=====================================
+
+1. Envie TODO o conteúdo desta pasta para a raiz da hospedagem
+   (o index.html precisa ficar em https://seudominio.com.br/index.html).
+
+2. Quando o domínio estiver definido, troque o texto SEU-DOMINIO.com.br pelo
+   domínio real nestes arquivos:
+   - index.html  (imagem de compartilhamento, dados estruturados e a linha do canonical)
+   - robots.txt
+   - sitemap.xml
+   - llms.txt
+   No index.html, a linha do canonical está dentro de um comentário <!-- -->:
+   depois da troca, tire o comentário para ela passar a valer.
+
+3. Cadastre o site no Google Search Console e no Bing Webmaster Tools e envie
+   o endereço do sitemap.xml.
+
+4. Crie o Perfil da Empresa no Google (Google Business Profile) com exatamente
+   o mesmo nome, cidade e telefone do site: RC Logística, Itajaí/SC, (47) 9610-2072.
+
+5. WhatsApp: o número fica no fim do index.html, na linha
+   const WHATSAPP = '554796102072';
+   e em todos os links https://wa.me/554796102072. Se mudar, troque nos dois.
+
+6. Logos de clientes (pasta assets/clientes): confirme com ALS, DEEP e Atum Fish
+   a autorização para exibir as marcas. A da Atum Fish veio de um avatar de
+   Instagram em baixa resolução; peça o arquivo vetorial a eles e substitua
+   atum-fish.png mantendo o mesmo nome.
+
+7. Na hospedagem, ative compressão (gzip ou brotli) e cache longo para a pasta
+   assets. Isso completa o que o Lighthouse ainda aponta.
