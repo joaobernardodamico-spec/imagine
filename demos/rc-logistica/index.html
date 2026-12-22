@@ -565,45 +565,29 @@ p { margin: 0; }
 .focus__item { display: flex; align-items: center; gap: 12px; font-family: var(--display); font-weight: 700; font-size: clamp(1.75rem, 2.4vw, 2.25rem); line-height: 1; color: var(--navy); }
 .focus__item::before { content: ""; flex: none; width: 14px; height: 14px; background: var(--tape); }
 
-/* serviços */
-.manifest { border-top: 4px solid var(--navy); }
-.row { position: relative; isolation: isolate; display: grid; grid-template-columns: 56px minmax(0, .85fr) minmax(0, 1.1fr) auto; gap: 12px 36px; align-items: center; padding: 28px 8px; border-bottom: 2px solid var(--rule); color: inherit; text-decoration: none; }
-.row::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--tape-soft); transform: scaleX(0); transform-origin: right; transition: transform .55s var(--ease-io); }
-.row:hover::before, .row:focus-visible::before { transform: scaleX(1); transform-origin: left; }
-.row .ic { width: 48px; height: 48px; transition: transform .5s var(--ease); }
-.row:hover .ic, .row:focus-visible .ic { transform: translateX(6px) rotate(-4deg); }
-.row__t { font-size: clamp(1.875rem, 3vw, 2.75rem); transition: transform .5s var(--ease); }
-.row:hover .row__t, .row:focus-visible .row__t { transform: translateX(10px); }
-.row__d { max-width: 40em; color: var(--muted); }
-.row__cta { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: .9375rem; color: var(--navy); white-space: nowrap; opacity: 0; transform: translateX(-10px); transition: opacity .35s, transform .45s var(--ease); }
-.row__cta .wa-glyph { width: 18px; height: 18px; color: #1FA855; }
-.row:hover .row__cta, .row:focus-visible .row__cta { opacity: 1; transform: none; }
-
-/* como atuamos: rota ligada à rolagem */
-.route { --n: clamp(4rem, 7vw, 7rem); --gap: 84px; --p: 0; position: relative; }
+/* serviços: rota ligada à rolagem, a empilhadeira acende cada frente */
+.route { --n: clamp(72px, 7vw, 96px); --gap: 92px; --p: 0; position: relative; }
 .route__rail { position: absolute; left: 0; right: 0; top: calc(var(--n) + var(--gap)); height: var(--tape-w); background: var(--rule-d); }
 .route__fill { position: absolute; inset: 0; background: var(--tape); transform: scaleX(var(--p)); transform-origin: left; }
 .route__fork { position: absolute; bottom: 100%; left: calc(var(--p) * (100% - 70px)); width: 70px; margin-bottom: 2px; }
-.route__steps { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0; }
-.step__n { display: block; height: var(--n); margin-bottom: var(--gap); font-family: var(--display); font-weight: 800; font-size: var(--n); line-height: 1; color: transparent; -webkit-text-stroke: 2px var(--rule-d); transition: color .5s var(--ease), -webkit-text-stroke-color .5s; }
-.step__body { padding: calc(var(--tape-w) + 34px) 40px 0 0; opacity: .45; transition: opacity .6s var(--ease); }
-.step.is-lit .step__n { color: var(--tape); -webkit-text-stroke-color: var(--tape); }
-.step.is-lit .step__body { opacity: 1; }
-.step__t { font-size: clamp(1.75rem, 2.4vw, 2.25rem); }
-.step__d { margin-top: 14px; color: var(--muted-d); }
-
-/* diferenciais */
-.pillars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 48px 40px; }
-.pillar { position: relative; padding-top: 64px; }
-.pillar__corner { position: absolute; left: 0; top: 0; width: 44px; height: 44px; transition: width .5s var(--ease), height .5s var(--ease); }
-.pillar__corner::before, .pillar__corner::after { content: ""; position: absolute; left: 0; top: 0; background: var(--tape); transition: transform .8s var(--ease-io); transition-delay: calc(var(--d, 0ms) + 250ms); }
-.pillar__corner::before { width: 100%; height: 10px; transform-origin: left; }
-.pillar__corner::after { width: 10px; height: 100%; transform-origin: top; }
-.js .pillar:not(.is-in) .pillar__corner::before { transform: scaleX(0); }
-.js .pillar:not(.is-in) .pillar__corner::after { transform: scaleY(0); }
-.pillar:hover .pillar__corner { width: 64px; height: 64px; }
-.pillar__t { font-size: clamp(1.875rem, 2.6vw, 2.5rem); }
-.pillar__d { margin-top: 14px; color: var(--muted); }
+.route__steps { list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; padding: 0; }
+.step__link { display: flex; flex-direction: column; height: 100%; color: inherit; text-decoration: none; }
+.step__ic { display: block; height: var(--n); margin-bottom: var(--gap); }
+.step .ic { --tape: transparent; width: var(--n); height: var(--n); stroke-width: 2; color: var(--rule-d); transition: color .5s var(--ease); }
+.step.is-lit .ic { --tape: #FDA304; color: var(--paper); animation: lift .8s var(--ease); }
+@keyframes lift { 0% { transform: translateY(16px) scale(.9); } 45% { transform: translateY(-14px) scale(1.06); } 100% { transform: none; } }
+.step__body { display: flex; flex-direction: column; flex: 1; padding: calc(var(--tape-w) + 32px) 28px 0 0; opacity: .6; transition: opacity .6s var(--ease); }
+.step.is-lit .step__body, .step__link:hover .step__body, .step__link:focus-visible .step__body { opacity: 1; }
+.step__t { font-size: clamp(1.625rem, 2.1vw, 2.125rem); }
+.step__d { margin: 14px 0 22px; font-size: 1rem; color: var(--muted-d); }
+.step__cta { display: inline-flex; align-items: center; gap: 10px; margin-top: auto; font-weight: 600; font-size: .9375rem; color: var(--tape); }
+.step__cta .wa-glyph { width: 18px; height: 18px; transition: transform .4s var(--ease); }
+.step__link:hover .step__cta { text-decoration: underline; text-underline-offset: 4px; }
+.step__link:hover .wa-glyph { transform: rotate(-12deg) scale(1.1); }
+.how { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 40px; margin: clamp(56px, 6vw, 84px) 0 0; padding: 36px 0 0; border-top: 2px solid var(--rule-d); }
+.how__t { display: flex; align-items: center; gap: 12px; font-size: 1.5rem; }
+.how__t::before { content: ""; flex: none; width: 12px; height: 12px; background: var(--tape); }
+.how__d { margin-top: 12px; font-size: 1rem; color: var(--muted-d); }
 
 /* clientes: esteira */
 .clients { position: relative; overflow: hidden; }
@@ -619,9 +603,9 @@ p { margin: 0; }
 .belt__group { display: flex; flex: none; }
 .client { position: relative; flex: none; display: grid; place-items: center; width: 250px; height: 112px; margin-right: 40px; border: 1px solid rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .03); transition: background-color .3s, border-color .3s; }
 .client::before { content: ""; position: absolute; left: 50%; top: -1px; width: 44px; height: 5px; margin-left: -22px; background: var(--tape); }
-.client__logo { display: block; width: var(--w); height: var(--h); background: #FFFFFF; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; transition: background-color .3s; }
+.client__logo { display: block; transition: transform .4s var(--ease); }
 .client:hover { background: rgba(255, 255, 255, .07); border-color: rgba(253, 163, 4, .6); }
-.client:hover .client__logo { background: var(--tape); }
+.client:hover .client__logo { transform: scale(1.06); }
 @keyframes belt { to { transform: translateX(-50%); } }
 .clients__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; margin-top: clamp(40px, 5vw, 64px); }
 .clients__foot p { max-width: 36em; font-size: clamp(1.0625rem, 1.5vw, 1.25rem); }
@@ -658,35 +642,11 @@ p { margin: 0; }
 .qa[open] .qa__a { animation: rise-in .5s var(--ease) both; }
 
 /* contato */
-.contact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(56px, 7vw, 112px); align-items: start; }
+.contact { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(56px, 7vw, 112px); align-items: center; }
 .cta-title { font-size: clamp(3rem, 6.2vw, 6.25rem); line-height: .9; color: var(--paper); }
 .contact__lead { margin-top: 28px; max-width: 30em; font-size: clamp(1.125rem, 1.5vw, 1.3125rem); color: var(--muted-d); }
 .contact__cta { margin-top: 36px; }
-.channels { list-style: none; margin: 44px 0 0; padding: 0; border-top: 2px solid var(--rule-d); font-style: normal; }
-.channel { display: grid; grid-template-columns: 132px 1fr; gap: 16px; padding: 18px 0; border-bottom: 2px solid var(--rule-d); }
-.channel__l { color: var(--muted-d); font-size: .9375rem; }
-.channel__v { font-weight: 600; overflow-wrap: anywhere; }
-.channel__v a { text-decoration-color: var(--tape); text-underline-offset: 4px; text-decoration-thickness: 2px; }
-.form-spot { padding: clamp(28px, 4vw, 48px); }
-.form__title { margin-bottom: 24px; font-size: clamp(1.75rem, 2.6vw, 2.25rem); color: var(--paper); }
-.form { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px; }
-.field { display: flex; flex-direction: column; gap: 8px; grid-column: span 3; }
-.field--wide { grid-column: span 4; }
-.field--narrow { grid-column: span 2; }
-.field--full { grid-column: 1 / -1; }
-.field__label { font-size: .9375rem; font-weight: 600; color: var(--paper); }
-.field__opt { font-weight: 400; color: var(--muted-d); }
-.field__input { width: 100%; min-height: 52px; padding: 13px 14px; font: inherit; font-size: 1rem; color: var(--paper); background: var(--field); border: 2px solid var(--rule-d); border-radius: 0; box-shadow: inset 0 -3px 0 0 transparent; transition: border-color .2s, box-shadow .3s var(--ease), background-color .2s; }
-.field__input::placeholder { color: #9BBFCB; }
-.field__input:hover { border-color: #3C7F95; }
-.field__input:focus { outline: none; border-color: var(--tape); box-shadow: inset 0 -3px 0 0 var(--tape); background: #0A6280; }
-.field__input[aria-invalid="true"] { border-color: #FF9B8A; }
-select.field__input { appearance: none; -webkit-appearance: none; padding-right: 44px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23FDA304' stroke-width='2.5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 16px center; }
-select.field__input option { color: var(--ink); background: #fff; }
-textarea.field__input { min-height: 112px; resize: vertical; }
-.form__foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; margin-top: 4px; }
-.form__status { font-size: .9375rem; color: var(--muted-d); }
-.form__status--ok { color: var(--tape); }
+.contact__media .about__frame img { object-position: 50% 0; }
 
 /* rodapé */
 .footer { padding-block: 72px 40px; background: var(--navy-3); color: var(--muted-d); font-size: .9375rem; }
@@ -718,10 +678,8 @@ textarea.field__input { min-height: 112px; resize: vertical; }
   .nav__link--x { display: none; }
 }
 @media (max-width: 1024px) {
-  .pillars { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .how { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .section__head, .clients__head { grid-template-columns: 1fr; }
-  .row { grid-template-columns: 48px minmax(0, .9fr) minmax(0, 1.1fr); }
-  .row__cta { grid-column: 3; opacity: 1; transform: none; }
   .area__route { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 8px; }
   .area__route::before { display: none; }
   .area__label { display: none; }
@@ -750,38 +708,31 @@ textarea.field__input { min-height: 112px; resize: vertical; }
   .hero__tape-v { display: none; }
   .about { grid-template-columns: 1fr; }
   .about__media { max-width: 520px; margin-inline: 18px; }
-  .route { --n: 3.5rem; }
+  .route { --n: 52px; }
   .route__rail { top: 0; bottom: 0; left: 0; right: auto; width: var(--tape-w); height: auto; }
   .route__fill { transform: scaleY(var(--p)); transform-origin: top; }
   .route__fork { display: none; }
   .route__steps { grid-template-columns: 1fr; padding-left: calc(var(--tape-w) + 24px); }
-  .step { display: grid; grid-template-columns: 4.25rem 1fr; gap: 0 16px; padding-bottom: 40px; }
+  .step__link { display: grid; grid-template-columns: var(--n) 1fr; gap: 0 20px; height: auto; }
+  .step { padding-bottom: 40px; }
   .step:last-child { padding-bottom: 0; }
-  .step__n { margin: 0; height: auto; }
+  .step__ic { margin: 0; }
   .step__body { padding: 4px 0 0; }
   .contact { grid-template-columns: 1fr; }
+  .contact__media { max-width: 520px; margin-inline: 18px; }
   .client { width: 200px; height: 96px; margin-right: 28px; }
 }
 @media (max-width: 760px) {
   .pains { grid-template-columns: 1fr; }
   .pain, .pain + .pain { padding: 28px 0; border-left: 0; border-bottom: 2px solid var(--rule); }
-  .row { grid-template-columns: 44px 1fr; padding-inline: 0; }
-  .row .ic { grid-row: span 3; align-self: start; width: 40px; height: 40px; }
-  .row__d, .row__cta { grid-column: 2; }
-  .row:hover .row__t { transform: none; }
   .area__route { grid-template-columns: 1fr; margin-left: 11px; border-left: var(--tape-w) solid var(--navy); padding-left: 28px; }
   .city { border-top: 0; padding: 0 0 26px; }
   .city::before { left: calc(-28px - var(--tape-w) / 2 - 11px); top: 4px; }
   .city--hq::before { left: calc(-28px - var(--tape-w) / 2 - 17px); top: -2px; }
 }
 @media (max-width: 560px) {
-  .pillars { grid-template-columns: 1fr; }
-  .form { grid-template-columns: 1fr; }
-  .form .field { grid-column: 1 / -1; }
-  .channel { grid-template-columns: 1fr; gap: 2px; }
+  .how { grid-template-columns: 1fr; }
   .footer__grid { grid-template-columns: 1fr; }
-  .form-spot { margin-inline: 4px; padding: 26px 18px; }
-  .form .btn--wa .btn__sub { display: none; }
   .btn__main { white-space: nowrap; }
   .spot__c--tl, .spot__c--bl { left: -10px; }
   .spot__c--tr, .spot__c--br { right: -10px; }
@@ -798,7 +749,7 @@ textarea.field__input { min-height: 112px; resize: vertical; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .js [data-r], .js [data-r] > .wipe { opacity: 1 !important; transform: none !important; clip-path: none !important; }
-  .js .kicker:not(.is-in)::after, .js .pillar:not(.is-in) .pillar__corner::before, .js .pillar:not(.is-in) .pillar__corner::after, .js .area__route:not(.is-in)::before { transform: none; }
+  .js .kicker:not(.is-in)::after, .js .area__route:not(.is-in)::before { transform: none; }
   .js .spot:not(.is-in) .spot__c, .js .area__route:not(.is-in) .city { opacity: 1; transform: none; }
   .js .spot:not(.is-in) .about__frame img, .js .pain:not(.is-in) .ic { clip-path: none; transform: none; }
 }
@@ -829,7 +780,6 @@ textarea.field__input { min-height: 112px; resize: vertical; }
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu"><span class="menu-btn__bars" aria-hidden="true"></span><span class="menu-btn__txt">Menu</span></button>
     <nav class="nav" id="menu" aria-label="Principal">
       <a class="nav__link" href="#servicos">Serviços</a>
-      <a class="nav__link" href="#como-atuamos">Como atuamos</a>
       <a class="nav__link nav__link--x" href="#clientes">Clientes</a>
       <a class="nav__link nav__link--x" href="#onde-atuamos">Onde atuamos</a>
       <a class="nav__link" href="#perguntas">Dúvidas</a>
@@ -909,52 +859,11 @@ textarea.field__input { min-height: 112px; resize: vertical; }
     </div>
   </section>
 
-  <section class="section" id="servicos" aria-labelledby="servicos-t">
+  <section class="section section--ink floor" id="servicos" aria-labelledby="servicos-t">
     <div class="wrap">
       <div class="section__head">
         <h2 class="h2" id="servicos-t"><span class="eyebrow">Serviços de mão de obra para armazéns<span class="sr-only">: </span></span><span class="h2__main" data-r="wipe">Cinco frentes para a sua demanda.</span></h2>
         <p class="section__intro" data-r style="--d:150ms">Cada frente é dimensionada conforme o volume e o perfil de que a sua operação precisa. Toque em uma delas para pedir pelo WhatsApp.</p>
-      </div>
-      <div class="manifest">
-        <a class="row" href="https://wa.me/554796102072?text=Ol%C3%A1%2C%20Willian%21%20Vim%20pelo%20site%20da%20RC%20Log%C3%ADstica%20e%20preciso%20de%20operador%20de%20empilhadeira." target="_blank" rel="noopener" data-r>
-          <svg class="ic" aria-hidden="true"><use href="#ic-forklift"/></svg>
-          <h3 class="row__t">Operação de empilhadeira</h3>
-          <p class="row__d">Operadores de empilhadeira retrátil e apoio a equipamentos de movimentação, conforme os requisitos da unidade.</p>
-          <span class="row__cta"><svg class="wa-glyph" aria-hidden="true"><use href="#wa"/></svg>Pedir este perfil</span>
-        </a>
-        <a class="row" href="https://wa.me/554796102072?text=Ol%C3%A1%2C%20Willian%21%20Vim%20pelo%20site%20da%20RC%20Log%C3%ADstica%20e%20preciso%20de%20conferente." target="_blank" rel="noopener" data-r style="--d:80ms">
-          <svg class="ic" aria-hidden="true"><use href="#ic-check"/></svg>
-          <h3 class="row__t">Conferência e vistoria</h3>
-          <p class="row__d">Volumes, quantidades e identificação conferidos, com inspeção visual das mercadorias e registro de divergências e avarias.</p>
-          <span class="row__cta"><svg class="wa-glyph" aria-hidden="true"><use href="#wa"/></svg>Pedir este perfil</span>
-        </a>
-        <a class="row" href="https://wa.me/554796102072?text=Ol%C3%A1%2C%20Willian%21%20Vim%20pelo%20site%20da%20RC%20Log%C3%ADstica%20e%20preciso%20de%20auxiliar%20log%C3%ADstico." target="_blank" rel="noopener" data-r style="--d:160ms">
-          <svg class="ic" aria-hidden="true"><use href="#ic-rack"/></svg>
-          <h3 class="row__t">Auxiliar logístico</h3>
-          <p class="row__d">Apoio às rotinas do armazém: organização, separação, movimentação e preparação de mercadorias.</p>
-          <span class="row__cta"><svg class="wa-glyph" aria-hidden="true"><use href="#wa"/></svg>Pedir este perfil</span>
-        </a>
-        <a class="row" href="https://wa.me/554796102072?text=Ol%C3%A1%2C%20Willian%21%20Vim%20pelo%20site%20da%20RC%20Log%C3%ADstica%20e%20preciso%20de%20equipe%20de%20carga%20e%20descarga." target="_blank" rel="noopener" data-r style="--d:240ms">
-          <svg class="ic" aria-hidden="true"><use href="#ic-truck"/></svg>
-          <h3 class="row__t">Carga e descarga</h3>
-          <p class="row__d">Recebimento, expedição, carregamento e descarregamento de materiais.</p>
-          <span class="row__cta"><svg class="wa-glyph" aria-hidden="true"><use href="#wa"/></svg>Pedir este perfil</span>
-        </a>
-        <a class="row" href="https://wa.me/554796102072?text=Ol%C3%A1%2C%20Willian%21%20Vim%20pelo%20site%20da%20RC%20Log%C3%ADstica%20e%20preciso%20de%20apoio%20para%20a%20minha%20opera%C3%A7%C3%A3o." target="_blank" rel="noopener" data-r style="--d:320ms">
-          <svg class="ic" aria-hidden="true"><use href="#ic-team"/></svg>
-          <h3 class="row__t">Apoio à operação</h3>
-          <p class="row__d">Reforço às equipes e às demandas do dia a dia para o fluxo não parar.</p>
-          <span class="row__cta"><svg class="wa-glyph" aria-hidden="true"><use href="#wa"/></svg>Pedir este perfil</span>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <section class="section section--ink floor" id="como-atuamos" aria-labelledby="como-t">
-    <div class="wrap">
-      <div class="section__head">
-        <h2 class="h2" id="como-t"><span class="eyebrow">Como funciona a contratação<span class="sr-only">: </span></span><span class="h2__main" data-r="wipe">Do diagnóstico ao turno rodando.</span></h2>
-        <p class="section__intro" data-r style="--d:150ms">Trabalho alinhado aos procedimentos, às prioridades e aos padrões de cada unidade.</p>
       </div>
       <div class="route" id="route">
         <div class="route__rail" aria-hidden="true">
@@ -962,26 +871,34 @@ textarea.field__input { min-height: 112px; resize: vertical; }
           <span class="route__fork"><svg class="fork" viewBox="185 104 198 159" aria-hidden="true" focusable="false"><path class="fork__c" d="M260.96 107L289.97 107A1.5 1.5 0 0 1 291.18 107.61L299.38 118.69A1.5 1.5 0 0 1 299.64 119.88L295.39 140.6A2 2 0 0 1 293.43 142.2L236.93 142.2A3 3 0 0 0 233.99 144.6L222.94 198.5A3 3 0 0 0 225.88 202.1L294.13 202.1A2.5 2.5 0 0 1 296.58 205.1L291.96 227.64A1 1 0 0 0 292.84 228.83L373.8 237.2L377.43 238.69A1.12 1.12 0 0 1 377.32 240.79L372.8 242.1L310 244L275.48 244A26.05 26.05 0 1 0 223.84 244L210.21 244A2 2 0 0 1 208.6 243.19L188.36 215.84A1.5 1.5 0 0 1 188.1 214.64L204.65 133.9A1.5 1.5 0 0 1 205.06 133.14L230.76 107.44A1.5 1.5 0 0 1 231.82 107Z"/><path class="fork__w" fill-rule="evenodd" d="M229.10 240.54a20.56 20.56 0 1 0 41.12 0a20.56 20.56 0 1 0 -41.12 0ZM241.83 240.54a7.83 7.83 0 1 1 15.66 0a7.83 7.83 0 1 1 -15.66 0Z"/></svg></span>
         </div>
         <ol class="route__steps">
-          <li class="step"><span class="step__n" aria-hidden="true">01</span><div class="step__body"><h3 class="step__t">Entendimento da demanda</h3><p class="step__d">Levantamos as atividades, o perfil profissional e o volume da operação.</p></div></li>
-          <li class="step"><span class="step__n" aria-hidden="true">02</span><div class="step__body"><h3 class="step__t">Alinhamento de procedimentos</h3><p class="step__d">Integramos a equipe às regras da unidade, às orientações de segurança e aos processos internos.</p></div></li>
-          <li class="step"><span class="step__n" aria-hidden="true">03</span><div class="step__body"><h3 class="step__t">Execução e acompanhamento</h3><p class="step__d">Atuação nas tarefas definidas, com atenção a qualidade, organização e produtividade.</p></div></li>
-          <li class="step"><span class="step__n" aria-hidden="true">04</span><div class="step__body"><h3 class="step__t">Comunicação operacional</h3><p class="step__d">Sua liderança acompanha andamento, necessidades e ocorrências.</p></div></li>
+          <li class="step"><a class="step__link" href="https://wa.me/554796102072?text=Ol%C3%A1%2C%20Willian%21%20Vim%20pelo%20site%20da%20RC%20Log%C3%ADstica%20e%20preciso%20de%20operador%20de%20empilhadeira." target="_blank" rel="noopener">
+            <span class="step__ic"><svg class="ic" aria-hidden="true"><use href="#ic-forklift"/></svg></span>
+            <div class="step__body"><h3 class="step__t">Operação de empilhadeira</h3><p class="step__d">Operadores de empilhadeira retrátil e apoio a equipamentos de movimentação.</p><span class="step__cta"><svg class="wa-glyph" aria-hidden="true"><use href="#wa"/></svg>Pedir este perfil</span></div>
+          </a></li>
+          <li class="step"><a class="step__link" href="https://wa.me/554796102072?text=Ol%C3%A1%2C%20Willian%21%20Vim%20pelo%20site%20da%20RC%20Log%C3%ADstica%20e%20preciso%20de%20conferente." target="_blank" rel="noopener">
+            <span class="step__ic"><svg class="ic" aria-hidden="true"><use href="#ic-check"/></svg></span>
+            <div class="step__body"><h3 class="step__t">Conferência e vistoria</h3><p class="step__d">Volumes, quantidades e identificação conferidos, com registro de divergências e avarias.</p><span class="step__cta"><svg class="wa-glyph" aria-hidden="true"><use href="#wa"/></svg>Pedir este perfil</span></div>
+          </a></li>
+          <li class="step"><a class="step__link" href="https://wa.me/554796102072?text=Ol%C3%A1%2C%20Willian%21%20Vim%20pelo%20site%20da%20RC%20Log%C3%ADstica%20e%20preciso%20de%20auxiliar%20log%C3%ADstico." target="_blank" rel="noopener">
+            <span class="step__ic"><svg class="ic" aria-hidden="true"><use href="#ic-rack"/></svg></span>
+            <div class="step__body"><h3 class="step__t">Auxiliar logístico</h3><p class="step__d">Organização, separação, movimentação e preparação de mercadorias.</p><span class="step__cta"><svg class="wa-glyph" aria-hidden="true"><use href="#wa"/></svg>Pedir este perfil</span></div>
+          </a></li>
+          <li class="step"><a class="step__link" href="https://wa.me/554796102072?text=Ol%C3%A1%2C%20Willian%21%20Vim%20pelo%20site%20da%20RC%20Log%C3%ADstica%20e%20preciso%20de%20equipe%20de%20carga%20e%20descarga." target="_blank" rel="noopener">
+            <span class="step__ic"><svg class="ic" aria-hidden="true"><use href="#ic-truck"/></svg></span>
+            <div class="step__body"><h3 class="step__t">Carga e descarga</h3><p class="step__d">Recebimento, expedição, carregamento e descarregamento de materiais.</p><span class="step__cta"><svg class="wa-glyph" aria-hidden="true"><use href="#wa"/></svg>Pedir este perfil</span></div>
+          </a></li>
+          <li class="step"><a class="step__link" href="https://wa.me/554796102072?text=Ol%C3%A1%2C%20Willian%21%20Vim%20pelo%20site%20da%20RC%20Log%C3%ADstica%20e%20preciso%20de%20apoio%20para%20a%20minha%20opera%C3%A7%C3%A3o." target="_blank" rel="noopener">
+            <span class="step__ic"><svg class="ic" aria-hidden="true"><use href="#ic-team"/></svg></span>
+            <div class="step__body"><h3 class="step__t">Apoio à operação</h3><p class="step__d">Reforço às equipes e às demandas do dia a dia para o fluxo não parar.</p><span class="step__cta"><svg class="wa-glyph" aria-hidden="true"><use href="#wa"/></svg>Pedir este perfil</span></div>
+          </a></li>
         </ol>
       </div>
-    </div>
-  </section>
-
-  <section class="section" id="diferenciais" aria-labelledby="dif-t">
-    <div class="wrap">
-      <div class="section__head">
-        <h2 class="h2" id="dif-t"><span class="eyebrow">Por que contratar a RC<span class="sr-only">: </span></span><span class="h2__main" data-r="wipe">O que muda quando a RC entra.</span></h2>
-      </div>
-      <div class="pillars">
-        <article class="pillar" data-r style="--d:0ms"><span class="pillar__corner" aria-hidden="true"></span><h3 class="pillar__t">Flexibilidade</h3><p class="pillar__d">Equipe dimensionada conforme a demanda e o ritmo da operação.</p></article>
-        <article class="pillar" data-r style="--d:110ms"><span class="pillar__corner" aria-hidden="true"></span><h3 class="pillar__t">Organização</h3><p class="pillar__d">Atenção aos processos, ao fluxo de materiais e às rotinas do armazém.</p></article>
-        <article class="pillar" data-r style="--d:220ms"><span class="pillar__corner" aria-hidden="true"></span><h3 class="pillar__t">Segurança</h3><p class="pillar__d">Respeito às orientações, aos procedimentos internos e às práticas de segurança de cada unidade.</p></article>
-        <article class="pillar" data-r style="--d:330ms"><span class="pillar__corner" aria-hidden="true"></span><h3 class="pillar__t">Comunicação direta</h3><p class="pillar__d">Alinhamento constante com a sua liderança, sem você precisar correr atrás.</p></article>
-      </div>
+      <ul class="how" aria-label="Como a RC trabalha">
+        <li class="how__i" data-r style="--d:0ms"><h3 class="how__t">Equipe sob medida</h3><p class="how__d">Levantamos atividades, perfil e volume, e dimensionamos a equipe no ritmo da operação.</p></li>
+        <li class="how__i" data-r style="--d:90ms"><h3 class="how__t">Dentro das suas regras</h3><p class="how__d">Equipe alinhada às orientações de segurança e aos processos internos da unidade.</p></li>
+        <li class="how__i" data-r style="--d:180ms"><h3 class="how__t">Execução acompanhada</h3><p class="how__d">Atenção a qualidade, organização e produtividade em cada tarefa.</p></li>
+        <li class="how__i" data-r style="--d:270ms"><h3 class="how__t">Comunicação direta</h3><p class="how__d">Sua liderança acompanha andamento, necessidades e ocorrências.</p></li>
+      </ul>
     </div>
   </section>
 
@@ -997,8 +914,8 @@ textarea.field__input { min-height: 112px; resize: vertical; }
     </ul>
     <div class="belt" aria-hidden="true">
       <div class="belt__track">
-        <div class="belt__group"><div class="client"><span class="client__logo" style="--m:url(&quot;assets/clientes/als.svg&quot;);--w:150px;--h:59px"></span></div><div class="client"><span class="client__logo" style="--m:url(&quot;assets/clientes/deep.png&quot;);--w:150px;--h:57px"></span></div><div class="client"><span class="client__logo" style="--m:url(&quot;assets/clientes/atum-fish.png&quot;);--w:112px;--h:75px"></span></div><div class="client"><span class="client__logo" style="--m:url(&quot;assets/clientes/als.svg&quot;);--w:150px;--h:59px"></span></div><div class="client"><span class="client__logo" style="--m:url(&quot;assets/clientes/deep.png&quot;);--w:150px;--h:57px"></span></div><div class="client"><span class="client__logo" style="--m:url(&quot;assets/clientes/atum-fish.png&quot;);--w:112px;--h:75px"></span></div><div class="client"><span class="client__logo" style="--m:url(&quot;assets/clientes/als.svg&quot;);--w:150px;--h:59px"></span></div><div class="client"><span class="client__logo" style="--m:url(&quot;assets/clientes/deep.png&quot;);--w:150px;--h:57px"></span></div><div class="client"><span class="client__logo" style="--m:url(&quot;assets/clientes/atum-fish.png&quot;);--w:112px;--h:75px"></span></div></div>
-        <div class="belt__group"><div class="client"><span class="client__logo" style="--m:url(&quot;assets/clientes/als.svg&quot;);--w:150px;--h:59px"></span></div><div class="client"><span class="client__logo" style="--m:url(&quot;assets/clientes/deep.png&quot;);--w:150px;--h:57px"></span></div><div class="client"><span class="client__logo" style="--m:url(&quot;assets/clientes/atum-fish.png&quot;);--w:112px;--h:75px"></span></div><div class="client"><span class="client__logo" style="--m:url(&quot;assets/clientes/als.svg&quot;);--w:150px;--h:59px"></span></div><div class="client"><span class="client__logo" style="--m:url(&quot;assets/clientes/deep.png&quot;);--w:150px;--h:57px"></span></div><div class="client"><span class="client__logo" style="--m:url(&quot;assets/clientes/atum-fish.png&quot;);--w:112px;--h:75px"></span></div><div class="client"><span class="client__logo" style="--m:url(&quot;assets/clientes/als.svg&quot;);--w:150px;--h:59px"></span></div><div class="client"><span class="client__logo" style="--m:url(&quot;assets/clientes/deep.png&quot;);--w:150px;--h:57px"></span></div><div class="client"><span class="client__logo" style="--m:url(&quot;assets/clientes/atum-fish.png&quot;);--w:112px;--h:75px"></span></div></div>
+        <div class="belt__group"><div class="client"><img class="client__logo" src="assets/clientes/als.svg" width="150" height="59" alt="" decoding="async"></div><div class="client"><img class="client__logo" src="assets/clientes/deep.png" width="150" height="57" alt="" decoding="async"></div><div class="client"><img class="client__logo" src="assets/clientes/atum-fish.png" width="112" height="75" alt="" decoding="async"></div><div class="client"><img class="client__logo" src="assets/clientes/als.svg" width="150" height="59" alt="" decoding="async"></div><div class="client"><img class="client__logo" src="assets/clientes/deep.png" width="150" height="57" alt="" decoding="async"></div><div class="client"><img class="client__logo" src="assets/clientes/atum-fish.png" width="112" height="75" alt="" decoding="async"></div><div class="client"><img class="client__logo" src="assets/clientes/als.svg" width="150" height="59" alt="" decoding="async"></div><div class="client"><img class="client__logo" src="assets/clientes/deep.png" width="150" height="57" alt="" decoding="async"></div><div class="client"><img class="client__logo" src="assets/clientes/atum-fish.png" width="112" height="75" alt="" decoding="async"></div></div>
+        <div class="belt__group"><div class="client"><img class="client__logo" src="assets/clientes/als.svg" width="150" height="59" alt="" decoding="async"></div><div class="client"><img class="client__logo" src="assets/clientes/deep.png" width="150" height="57" alt="" decoding="async"></div><div class="client"><img class="client__logo" src="assets/clientes/atum-fish.png" width="112" height="75" alt="" decoding="async"></div><div class="client"><img class="client__logo" src="assets/clientes/als.svg" width="150" height="59" alt="" decoding="async"></div><div class="client"><img class="client__logo" src="assets/clientes/deep.png" width="150" height="57" alt="" decoding="async"></div><div class="client"><img class="client__logo" src="assets/clientes/atum-fish.png" width="112" height="75" alt="" decoding="async"></div><div class="client"><img class="client__logo" src="assets/clientes/als.svg" width="150" height="59" alt="" decoding="async"></div><div class="client"><img class="client__logo" src="assets/clientes/deep.png" width="150" height="57" alt="" decoding="async"></div><div class="client"><img class="client__logo" src="assets/clientes/atum-fish.png" width="112" height="75" alt="" decoding="async"></div></div>
       </div>
     </div>
     <div class="wrap clients__foot">
@@ -1067,70 +984,18 @@ textarea.field__input { min-height: 112px; resize: vertical; }
     <div class="wrap contact">
       <div>
         <h2 id="contato-t"><span class="eyebrow">Contato e orçamento<span class="sr-only">: </span></span><span class="cta-title h2__main" data-r="wipe">Vamos movimentar sua operação?</span></h2>
-        <p class="contact__lead" data-r style="--d:150ms">Conte o volume e o perfil de que você precisa. O Willian responde pelo WhatsApp e a gente dimensiona a equipe.</p>
+        <p class="contact__lead" data-r style="--d:150ms">Conte o que você precisa e fale direto com o Willian.</p>
         <div class="contact__cta" data-r style="--d:220ms">
-          <a class="btn btn--wa" href="https://wa.me/554796102072?text=Ol%C3%A1%2C%20Willian%21%20Vim%20pelo%20site%20da%20RC%20Log%C3%ADstica%20e%20quero%20falar%20sobre%20m%C3%A3o%20de%20obra%20para%20a%20minha%20opera%C3%A7%C3%A3o." target="_blank" rel="noopener"><span class="btn__ico"><svg class="wa-glyph" aria-hidden="true"><use href="#wa"/></svg></span><span class="btn__txt"><span class="btn__main">Chamar no WhatsApp</span><span class="btn__sub">(47) 9610-2072</span></span><svg class="btn__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M2 10h13M10 4.5 15.5 10 10 15.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></svg></a>
+          <a class="btn btn--wa" href="https://wa.me/554796102072?text=Ol%C3%A1%2C%20Willian%21%20Vim%20pelo%20site%20da%20RC%20Log%C3%ADstica%20e%20quero%20falar%20sobre%20m%C3%A3o%20de%20obra%20para%20a%20minha%20opera%C3%A7%C3%A3o." target="_blank" rel="noopener"><span class="btn__ico"><svg class="wa-glyph" aria-hidden="true"><use href="#wa"/></svg></span><span class="btn__txt"><span class="btn__main">Falar com o Willian</span><span class="btn__sub">WhatsApp (47) 9610-2072</span></span><svg class="btn__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M2 10h13M10 4.5 15.5 10 10 15.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></svg></a>
         </div>
-        <address class="channels" data-r style="--d:300ms">
-          <div class="channel"><span class="channel__l">WhatsApp</span><span class="channel__v"><a href="https://wa.me/554796102072?text=Ol%C3%A1%2C%20Willian%21%20Vim%20pelo%20site%20da%20RC%20Log%C3%ADstica%20e%20quero%20falar%20sobre%20m%C3%A3o%20de%20obra%20para%20a%20minha%20opera%C3%A7%C3%A3o." target="_blank" rel="noopener">(47) 9610-2072</a> · Willian</span></div>
-          <div class="channel"><span class="channel__l">Sede</span><span class="channel__v">Itajaí, Santa Catarina</span></div>
-          <div class="channel"><span class="channel__l">Atendimento</span><span class="channel__v">Itajaí, Navegantes, Balneário Camboriú, Penha, Joinville e Florianópolis</span></div>
-        </address>
       </div>
-
-      <div class="spot form-spot" data-io>
+      <figure class="spot contact__media" data-io>
+        <div class="about__frame"><picture><source type="image/webp" srcset="assets/img/willian-rc-logistica-itajai-560.webp 560w, assets/img/willian-rc-logistica-itajai-850.webp 850w" sizes="(max-width: 880px) 92vw, 40vw"><img src="assets/img/willian-rc-logistica-itajai-850.jpg" width="850" height="1024" alt="Willian, da RC Logística, de braços cruzados em um armazém" loading="lazy" decoding="async"></picture></div>
         <span class="spot__c spot__c--tl" aria-hidden="true"></span>
         <span class="spot__c spot__c--tr" aria-hidden="true"></span>
         <span class="spot__c spot__c--bl" aria-hidden="true"></span>
         <span class="spot__c spot__c--br" aria-hidden="true"></span>
-        <h3 class="form__title">Monte o pedido e envie pelo WhatsApp</h3>
-        <form class="form" id="form-pedido" novalidate>
-          <div class="field">
-            <label class="field__label" for="f-nome">Seu nome</label>
-            <input class="field__input" id="f-nome" name="nome" autocomplete="name" required>
-          </div>
-          <div class="field">
-            <label class="field__label" for="f-empresa">Empresa</label>
-            <input class="field__input" id="f-empresa" name="empresa" autocomplete="organization" required>
-          </div>
-          <div class="field field--wide">
-            <label class="field__label" for="f-perfil">Perfil de que você precisa</label>
-            <select class="field__input" id="f-perfil" name="perfil">
-              <option>Operador de empilhadeira</option>
-              <option>Conferente</option>
-              <option>Auxiliar logístico</option>
-              <option>Carga e descarga</option>
-              <option>Apoio à operação</option>
-              <option>Mais de um perfil</option>
-              <option>Ainda não sei</option>
-            </select>
-          </div>
-          <div class="field field--narrow">
-            <label class="field__label" for="f-qtd">Quantas pessoas</label>
-            <input class="field__input" id="f-qtd" name="quantidade" type="number" min="1" inputmode="numeric" placeholder="Opcional">
-          </div>
-          <div class="field field--full">
-            <label class="field__label" for="f-cidade">Cidade da operação</label>
-            <select class="field__input" id="f-cidade" name="cidade">
-              <option>Itajaí</option>
-              <option>Navegantes</option>
-              <option>Balneário Camboriú</option>
-              <option>Penha</option>
-              <option>Joinville</option>
-              <option>Florianópolis</option>
-              <option>Outra cidade</option>
-            </select>
-          </div>
-          <div class="field field--full">
-            <label class="field__label" for="f-msg">Sobre a operação <span class="field__opt">(opcional)</span></label>
-            <textarea class="field__input" id="f-msg" name="mensagem" placeholder="Turnos, volume, data de início"></textarea>
-          </div>
-          <div class="form__foot">
-            <button class="btn btn--wa" type="submit"><span class="btn__ico"><svg class="wa-glyph" aria-hidden="true"><use href="#wa"/></svg></span><span class="btn__txt"><span class="btn__main">Enviar pelo WhatsApp</span><span class="btn__sub">Abre a conversa já preenchida</span></span><svg class="btn__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M2 10h13M10 4.5 15.5 10 10 15.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></svg></button>
-            <p class="form__status" id="form-status" role="status" aria-live="polite"></p>
-          </div>
-        </form>
-      </div>
+      </figure>
     </div>
   </section>
 
@@ -1147,7 +1012,6 @@ textarea.field__input { min-height: 112px; resize: vertical; }
         <p class="footer__h">Navegação</p>
         <ul class="footer__list">
           <li><a href="#servicos">Serviços</a></li>
-          <li><a href="#como-atuamos">Como atuamos</a></li>
           <li><a href="#clientes">Clientes</a></li>
           <li><a href="#perguntas">Perguntas frequentes</a></li>
         </ul>
@@ -1182,12 +1046,8 @@ textarea.field__input { min-height: 112px; resize: vertical; }
 </a>
 
 <script>
-/* Número de WhatsApp do atendimento (DDI + DDD + número, só dígitos) */
-const WHATSAPP = '554796102072';
-
 (function () {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const wa = (msg) => 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(msg);
 
   /* menu mobile */
   const btn = document.querySelector('.menu-btn');
@@ -1240,7 +1100,7 @@ const WHATSAPP = '554796102072';
     const mobile = window.innerWidth <= 880;
     const p = reduce ? 1 : mobile ? clamp((vh * 0.6 - r.top) / Math.max(1, r.height)) : clamp((vh * 0.78 - r.top) / (vh * 0.5));
     route.style.setProperty('--p', p.toFixed(4));
-    steps.forEach((s, i) => s.classList.toggle('is-lit', p >= (mobile ? i / steps.length : i * 0.25) + 0.02));
+    steps.forEach((s, i) => s.classList.toggle('is-lit', p >= i / steps.length + 0.02));
     if (!reduce && heroPhoto && y < vh * 1.2) heroPhoto.style.setProperty('--py', (y * 0.12).toFixed(1) + 'px');
     const c = contact.getBoundingClientRect();
     floatBtn.classList.toggle('is-on', y > vh * 0.7 && !(c.top < vh * 0.6 && c.bottom > vh * 0.3));
@@ -1254,31 +1114,6 @@ const WHATSAPP = '554796102072';
   frame();
 
   document.getElementById('ano').textContent = new Date().getFullYear();
-
-  /* formulário: monta a mensagem e abre o WhatsApp */
-  const form = document.getElementById('form-pedido');
-  const status = document.getElementById('form-status');
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    status.className = 'form__status';
-    let first = null;
-    form.querySelectorAll('[required]').forEach((el) => {
-      const ok = el.value.trim() !== '';
-      el.setAttribute('aria-invalid', ok ? 'false' : 'true');
-      if (!ok && !first) first = el;
-    });
-    if (first) { status.textContent = 'Preencha seu nome e a empresa para enviar.'; first.focus(); return; }
-    const d = Object.fromEntries(new FormData(form));
-    const texto = [
-      'Olá, Willian! Vim pelo site da RC Logística.', '',
-      'Nome: ' + d.nome, 'Empresa: ' + d.empresa, 'Cidade da operação: ' + d.cidade,
-      'Perfil: ' + d.perfil, 'Quantidade: ' + (d.quantidade || 'a definir'),
-      d.mensagem ? 'Sobre a operação: ' + d.mensagem : ''
-    ].filter(Boolean).join('\n');
-    window.open(wa(texto), '_blank', 'noopener');
-    status.textContent = 'Abrimos o WhatsApp com o pedido preenchido. É só enviar.';
-    status.classList.add('form__status--ok');
-  });
 })();
 </script>
 </body>

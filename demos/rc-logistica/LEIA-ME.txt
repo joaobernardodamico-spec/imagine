@@ -19,9 +19,8 @@ SITE RC LOGÍSTICA 3.0: COMO PUBLICAR
 4. Crie o Perfil da Empresa no Google (Google Business Profile) com exatamente
    o mesmo nome, cidade e telefone do site: RC Logística, Itajaí/SC, (47) 9610-2072.
 
-5. WhatsApp: o número fica no fim do index.html, na linha
-   const WHATSAPP = '554796102072';
-   e em todos os links https://wa.me/554796102072. Se mudar, troque nos dois.
+5. WhatsApp: o número está em todos os links https://wa.me/554796102072 do
+   index.html. Se mudar, troque em todos (e no texto (47) 9610-2072).
 
 6. Logos de clientes (pasta assets/clientes): confirme com ALS, DEEP e Atum Fish
    a autorização para exibir as marcas. A da Atum Fish veio de um avatar de
