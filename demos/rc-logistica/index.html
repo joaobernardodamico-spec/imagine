@@ -569,16 +569,6 @@ p { margin: 0; }
 .shots__bar { position: absolute; left: 16px; right: 16px; bottom: 16px; display: flex; gap: 8px; }
 .shots__bar i { flex: 1; height: 5px; background: rgba(255, 255, 255, .5); transition: background-color .4s; }
 .shots__bar i.is-on { background: var(--tape); }
-@media (min-width: 1025px) and (min-height: 620px) and (prefers-reduced-motion: no-preference) {
-  .js .story { height: calc(100vh + 1300px); padding-block: 0; }
-  .js .story .about { position: sticky; top: 64px; height: calc(100vh - 64px); }
-  .js .story .about__media { width: min(100%, calc((100vh - 190px) * .8)); justify-self: center; }
-  .js .story .h2 { font-size: clamp(2.5rem, min(5.2vw, 8.2vh), 5.25rem); }
-  .js .story .eyebrow { margin-bottom: 14px; }
-  .js .story .about__lead { margin-top: 20px; font-size: clamp(1.125rem, min(1.8vw, 2.8vh), 1.5rem); }
-  .js .story .about__text { margin-top: 14px; font-size: 1rem; }
-  .js .story .focus { margin-top: 22px; padding-top: 20px; gap: 12px 32px; }
-}
 .about__lead { margin-top: 28px; font-size: clamp(1.25rem, 1.8vw, 1.5rem); line-height: 1.45; color: var(--ink); }
 .about__text { margin-top: 20px; max-width: 36em; color: var(--muted); }
 .focus { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 16px 32px; margin: 36px 0 0; padding: 26px 0 0; border-top: 4px solid var(--navy); }
@@ -835,7 +825,7 @@ p { margin: 0; }
     </div>
   </section>
 
-  <section class="section section--paper story" id="sobre" aria-labelledby="sobre-t">
+  <section class="section section--paper" id="sobre" aria-labelledby="sobre-t">
     <div class="wrap about">
       <figure class="spot about__media" data-io>
         <div class="about__frame shots" id="shots">
@@ -1091,8 +1081,6 @@ p { margin: 0; }
   const contact = document.getElementById('contato');
   const links = [...document.querySelectorAll('.nav__link')];
   const sections = links.map((a) => document.querySelector(a.getAttribute('href')));
-  const story = document.getElementById('sobre');
-  const stage = story.querySelector('.about');
   const shotBox = document.getElementById('shots');
   const shots = shotBox.querySelectorAll('.shot');
   const ticks = document.querySelectorAll('.shots__bar i');
@@ -1114,10 +1102,8 @@ p { margin: 0; }
     route.style.setProperty('--p', p.toFixed(4));
     steps.forEach((s, i) => s.classList.toggle('is-lit', p >= i / steps.length + 0.02));
     if (!reduce && heroPhoto && y < vh * 1.2) heroPhoto.style.setProperty('--py', (y * 0.12).toFixed(1) + 'px');
-    /* fotos: com a seção presa, segue a rolagem dela; solta (celular), segue a passagem da foto pela tela */
-    const st = story.getBoundingClientRect(), sb = shotBox.getBoundingClientRect();
-    const run = st.height - stage.offsetHeight;
-    const q = getComputedStyle(stage).position === 'sticky' ? clamp((64 - st.top) / run) : clamp((vh * 0.6 - sb.top) / (vh * 0.8));
+    /* fotos: trocam conforme a foto passa pela tela, com a rolagem livre */
+    const q = clamp((vh * 0.6 - shotBox.getBoundingClientRect().top) / (vh * 0.8));
     const on = Math.min(shots.length - 1, Math.floor(q * shots.length));
     shots.forEach((s, i) => s.classList.toggle('is-on', i <= on));
     ticks.forEach((s, i) => s.classList.toggle('is-on', i <= on));
