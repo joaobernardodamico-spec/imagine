@@ -559,6 +559,26 @@ p { margin: 0; }
 .about__frame { overflow: hidden; }
 .about__frame img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 55% 30%; transition: transform 1.6s var(--ease), clip-path 1.2s var(--ease-io); }
 .js .spot:not(.is-in) .about__frame img { clip-path: inset(100% 0 0 0); transform: scale(1.15); }
+/* fotos: cada uma cobre a anterior conforme a rolagem */
+.shots { position: relative; aspect-ratio: 4 / 5; }
+.shot { position: absolute; inset: 0; clip-path: inset(100% 0 0 0); transition: clip-path .8s var(--ease-io); }
+.shot.is-on { clip-path: inset(0); }
+.shots .shot img { height: 100%; aspect-ratio: auto; }
+.shot:not(:first-child) img { transform: scale(1.12); }
+.shot.is-on img { transform: none; }
+.shots__bar { position: absolute; left: 16px; right: 16px; bottom: 16px; display: flex; gap: 8px; }
+.shots__bar i { flex: 1; height: 5px; background: rgba(255, 255, 255, .5); transition: background-color .4s; }
+.shots__bar i.is-on { background: var(--tape); }
+@media (min-width: 1025px) and (min-height: 620px) and (prefers-reduced-motion: no-preference) {
+  .js .story { height: calc(100vh + 1300px); padding-block: 0; }
+  .js .story .about { position: sticky; top: 64px; height: calc(100vh - 64px); }
+  .js .story .about__media { width: min(100%, calc((100vh - 190px) * .8)); justify-self: center; }
+  .js .story .h2 { font-size: clamp(2.5rem, min(5.2vw, 8.2vh), 5.25rem); }
+  .js .story .eyebrow { margin-bottom: 14px; }
+  .js .story .about__lead { margin-top: 20px; font-size: clamp(1.125rem, min(1.8vw, 2.8vh), 1.5rem); }
+  .js .story .about__text { margin-top: 14px; font-size: 1rem; }
+  .js .story .focus { margin-top: 22px; padding-top: 20px; gap: 12px 32px; }
+}
 .about__lead { margin-top: 28px; font-size: clamp(1.25rem, 1.8vw, 1.5rem); line-height: 1.45; color: var(--ink); }
 .about__text { margin-top: 20px; max-width: 36em; color: var(--muted); }
 .focus { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 16px 32px; margin: 36px 0 0; padding: 26px 0 0; border-top: 4px solid var(--navy); }
@@ -584,10 +604,6 @@ p { margin: 0; }
 .step__cta .wa-glyph { width: 18px; height: 18px; transition: transform .4s var(--ease); }
 .step__link:hover .step__cta { text-decoration: underline; text-underline-offset: 4px; }
 .step__link:hover .wa-glyph { transform: rotate(-12deg) scale(1.1); }
-.how { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 40px; margin: clamp(56px, 6vw, 84px) 0 0; padding: 36px 0 0; border-top: 2px solid var(--rule-d); }
-.how__t { display: flex; align-items: center; gap: 12px; font-size: 1.5rem; }
-.how__t::before { content: ""; flex: none; width: 12px; height: 12px; background: var(--tape); }
-.how__d { margin-top: 12px; font-size: 1rem; color: var(--muted-d); }
 
 /* clientes: esteira */
 .clients { position: relative; overflow: hidden; }
@@ -611,19 +627,12 @@ p { margin: 0; }
 .clients__foot p { max-width: 36em; font-size: clamp(1.0625rem, 1.5vw, 1.25rem); }
 
 /* onde atuamos */
-.area__route { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin: 12px 0 0; padding: 0; list-style: none; }
-.area__route::before { content: ""; position: absolute; left: 0; right: 0; top: 30px; height: var(--tape-w); background: var(--navy); }
-.area__label { position: absolute; right: 0; top: -2px; font-family: var(--display); font-weight: 800; font-size: 1.125rem; color: var(--navy); letter-spacing: .04em; }
-.city { position: relative; padding-top: 72px; padding-right: 16px; }
-.city::before { content: ""; position: absolute; left: 0; top: calc(30px + var(--tape-w) / 2 - 11px); width: 22px; height: 22px; background: var(--paper); border: 5px solid var(--navy); }
-.city__n { font-family: var(--display); font-weight: 800; font-size: clamp(1.5rem, 2.2vw, 2.125rem); line-height: 1; color: var(--navy); }
-.city__s { margin-top: 8px; font-size: .9375rem; color: var(--muted); }
-.city--hq::before { left: -6px; top: calc(30px + var(--tape-w) / 2 - 17px); width: 34px; height: 34px; background: var(--tape); border-color: var(--navy); }
-.city--hq .city__s { color: var(--navy); font-weight: 600; }
-.js .city { transition: opacity .7s var(--ease), transform .7s var(--ease); transition-delay: var(--d, 0ms); }
-.js .area__route:not(.is-in) .city { opacity: 0; transform: translateY(16px); }
-.js .area__route::before { transform-origin: left; transition: transform 1.4s var(--ease-io); }
-.js .area__route:not(.is-in)::before { transform: scaleX(0); }
+.area { padding-bottom: 0; background: #FBF9F5; }
+.area .section__head { margin-bottom: clamp(24px, 3vw, 40px); }
+.map { overflow-x: auto; scrollbar-width: none; }
+.map::-webkit-scrollbar { display: none; }
+.map img { width: 100%; }
+.map__hint { display: none; margin-bottom: 12px; font-size: .9375rem; font-weight: 600; color: var(--muted); }
 
 /* perguntas frequentes */
 .faq { border-top: 4px solid var(--navy); max-width: 980px; }
@@ -678,14 +687,7 @@ p { margin: 0; }
   .nav__link--x { display: none; }
 }
 @media (max-width: 1024px) {
-  .how { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .section__head, .clients__head { grid-template-columns: 1fr; }
-  .area__route { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 8px; }
-  .area__route::before { display: none; }
-  .area__label { display: none; }
-  .city { padding-top: 40px; border-top: var(--tape-w) solid var(--navy); }
-  .city::before { top: calc(var(--tape-w) / -2 - 11px); }
-  .city--hq::before { top: calc(var(--tape-w) / -2 - 17px); }
   .footer__grid { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 880px) {
@@ -725,13 +727,10 @@ p { margin: 0; }
 @media (max-width: 760px) {
   .pains { grid-template-columns: 1fr; }
   .pain, .pain + .pain { padding: 28px 0; border-left: 0; border-bottom: 2px solid var(--rule); }
-  .area__route { grid-template-columns: 1fr; margin-left: 11px; border-left: var(--tape-w) solid var(--navy); padding-left: 28px; }
-  .city { border-top: 0; padding: 0 0 26px; }
-  .city::before { left: calc(-28px - var(--tape-w) / 2 - 11px); top: 4px; }
-  .city--hq::before { left: calc(-28px - var(--tape-w) / 2 - 17px); top: -2px; }
+  .map__hint { display: block; }
+  .map img { width: auto; max-width: none; height: 360px; }
 }
 @media (max-width: 560px) {
-  .how { grid-template-columns: 1fr; }
   .footer__grid { grid-template-columns: 1fr; }
   .btn__main { white-space: nowrap; }
   .spot__c--tl, .spot__c--bl { left: -10px; }
@@ -749,8 +748,8 @@ p { margin: 0; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .js [data-r], .js [data-r] > .wipe { opacity: 1 !important; transform: none !important; clip-path: none !important; }
-  .js .kicker:not(.is-in)::after, .js .area__route:not(.is-in)::before { transform: none; }
-  .js .spot:not(.is-in) .spot__c, .js .area__route:not(.is-in) .city { opacity: 1; transform: none; }
+  .js .kicker:not(.is-in)::after { transform: none; }
+  .js .spot:not(.is-in) .spot__c { opacity: 1; transform: none; }
   .js .spot:not(.is-in) .about__frame img, .js .pain:not(.is-in) .ic { clip-path: none; transform: none; }
 }
 </style>
@@ -836,10 +835,17 @@ p { margin: 0; }
     </div>
   </section>
 
-  <section class="section section--paper" id="sobre" aria-labelledby="sobre-t">
+  <section class="section section--paper story" id="sobre" aria-labelledby="sobre-t">
     <div class="wrap about">
       <figure class="spot about__media" data-io>
-        <div class="about__frame"><picture><source type="image/webp" srcset="assets/img/conferente-armazem-coletor-itajai-480.webp 480w, assets/img/conferente-armazem-coletor-itajai-738.webp 738w" sizes="(max-width: 880px) 92vw, 40vw"><img src="assets/img/conferente-armazem-coletor-itajai-738.jpg" width="738" height="941" alt="Conferente com leitor de código de barras e prancheta conferindo paletes no armazém" loading="lazy" decoding="async"></picture></div>
+        <div class="about__frame shots" id="shots">
+          <div class="shot is-on"><picture><source type="image/webp" srcset="assets/img/conferente-armazem-coletor-itajai-480.webp 480w, assets/img/conferente-armazem-coletor-itajai-738.webp 738w" sizes="(max-width: 880px) 92vw, 40vw"><img src="assets/img/conferente-armazem-coletor-itajai-738.jpg" width="738" height="941" alt="Conferente com leitor de código de barras e prancheta conferindo paletes no armazém" loading="lazy" decoding="async"></picture></div>
+          <div class="shot"><img src="assets/img/armazem-caixas-paletes.webp" width="900" height="1125" alt="Armazém cheio de caixas organizadas sobre paletes" loading="lazy" decoding="async"></div>
+          <div class="shot"><img src="assets/img/descarga-container-empilhadeira.webp" width="612" height="765" alt="Profissional descarregando caixas de um contêiner com apoio de empilhadeira" loading="lazy" decoding="async"></div>
+          <div class="shot"><img src="assets/img/container-carregado-caixas.webp" width="596" height="745" alt="Contêiner carregado até o teto com caixas etiquetadas" loading="lazy" decoding="async"></div>
+          <div class="shot"><img src="assets/img/conferencia-carga-furgao.webp" width="736" height="920" alt="Profissional com prancheta conferindo a carga de um furgão" loading="lazy" decoding="async"></div>
+        </div>
+        <span class="shots__bar" aria-hidden="true"><i class="is-on"></i><i></i><i></i><i></i><i></i></span>
         <span class="spot__c spot__c--tl" aria-hidden="true"></span>
         <span class="spot__c spot__c--tr" aria-hidden="true"></span>
         <span class="spot__c spot__c--bl" aria-hidden="true"></span>
@@ -893,12 +899,6 @@ p { margin: 0; }
           </a></li>
         </ol>
       </div>
-      <ul class="how" aria-label="Como a RC trabalha">
-        <li class="how__i" data-r style="--d:0ms"><h3 class="how__t">Equipe sob medida</h3><p class="how__d">Levantamos atividades, perfil e volume, e dimensionamos a equipe no ritmo da operação.</p></li>
-        <li class="how__i" data-r style="--d:90ms"><h3 class="how__t">Dentro das suas regras</h3><p class="how__d">Equipe alinhada às orientações de segurança e aos processos internos da unidade.</p></li>
-        <li class="how__i" data-r style="--d:180ms"><h3 class="how__t">Execução acompanhada</h3><p class="how__d">Atenção a qualidade, organização e produtividade em cada tarefa.</p></li>
-        <li class="how__i" data-r style="--d:270ms"><h3 class="how__t">Comunicação direta</h3><p class="how__d">Sua liderança acompanha andamento, necessidades e ocorrências.</p></li>
-      </ul>
     </div>
   </section>
 
@@ -924,21 +924,43 @@ p { margin: 0; }
     </div>
   </section>
 
-  <section class="section section--paper" id="onde-atuamos" aria-labelledby="onde-t">
+  <section class="section area" id="onde-atuamos" aria-labelledby="onde-t">
     <div class="wrap">
       <div class="section__head">
         <h2 class="h2" id="onde-t"><span class="eyebrow">Itajaí e região<span class="sr-only">: </span></span><span class="h2__main" data-r="wipe">Sede em Itajaí. Equipe onde a sua operação está.</span></h2>
         <p class="section__intro" data-r style="--d:150ms">Atendemos armazéns e centros de distribuição no litoral de Santa Catarina, ao longo da BR-101, do norte ao sul.</p>
       </div>
-      <ol class="area__route" data-io aria-label="Cidades atendidas, de norte a sul">
-        <li class="city" style="--d:100ms"><p class="city__n">Joinville</p><p class="city__s">Norte do estado</p></li>
-        <li class="city" style="--d:200ms"><p class="city__n">Penha</p><p class="city__s">Litoral norte</p></li>
-        <li class="city" style="--d:300ms"><p class="city__n">Navegantes</p><p class="city__s">Complexo portuário</p></li>
-        <li class="city city--hq" style="--d:400ms"><p class="city__n">Itajaí</p><p class="city__s">Sede da RC</p></li>
-        <li class="city" style="--d:500ms"><p class="city__n">Balneário Camboriú</p><p class="city__s">Litoral centro-norte</p></li>
-        <li class="city" style="--d:600ms"><p class="city__n">Florianópolis</p><p class="city__s">Grande Florianópolis</p></li>
-        <li class="area__label" aria-hidden="true">BR-101</li>
-      </ol>
+    </div>
+    <ul class="sr-only" aria-label="Cidades atendidas, de norte a sul">
+      <li>Joinville</li>
+      <li>Penha</li>
+      <li>Navegantes</li>
+      <li>Itajaí (sede da RC)</li>
+      <li>Balneário Camboriú</li>
+      <li>Florianópolis</li>
+    </ul>
+    <p class="map__hint wrap" aria-hidden="true">Arraste o mapa para ver todas as cidades</p>
+    <div class="map" id="mapa" data-r tabindex="0" role="group" aria-label="Mapa da área atendida">
+      <img src="assets/img/mapa-br-101-itajai-regiao.webp" width="2000" height="667" alt="Mapa do litoral de Santa Catarina com a BR-101 ligando Joinville, Penha, Navegantes, Itajaí, Balneário Camboriú e Florianópolis" loading="lazy" decoding="async">
+    </div>
+  </section>
+
+  <section class="section section--ink floor" id="contato" aria-labelledby="contato-t">
+    <div class="wrap contact">
+      <div>
+        <h2 id="contato-t"><span class="eyebrow">Contato e orçamento<span class="sr-only">: </span></span><span class="cta-title h2__main" data-r="wipe">Vamos movimentar sua operação?</span></h2>
+        <p class="contact__lead" data-r style="--d:150ms">Conte o que você precisa e fale direto com o Willian.</p>
+        <div class="contact__cta" data-r style="--d:220ms">
+          <a class="btn btn--wa" href="https://wa.me/554796102072?text=Ol%C3%A1%2C%20Willian%21%20Vim%20pelo%20site%20da%20RC%20Log%C3%ADstica%20e%20quero%20falar%20sobre%20m%C3%A3o%20de%20obra%20para%20a%20minha%20opera%C3%A7%C3%A3o." target="_blank" rel="noopener"><span class="btn__ico"><svg class="wa-glyph" aria-hidden="true"><use href="#wa"/></svg></span><span class="btn__txt"><span class="btn__main">Falar com o Willian</span><span class="btn__sub">WhatsApp (47) 9610-2072</span></span><svg class="btn__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M2 10h13M10 4.5 15.5 10 10 15.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></svg></a>
+        </div>
+      </div>
+      <figure class="spot contact__media" data-io>
+        <div class="about__frame"><picture><source type="image/webp" srcset="assets/img/willian-rc-logistica-itajai-560.webp 560w, assets/img/willian-rc-logistica-itajai-850.webp 850w" sizes="(max-width: 880px) 92vw, 40vw"><img src="assets/img/willian-rc-logistica-itajai-850.jpg" width="850" height="1024" alt="Willian, da RC Logística, de braços cruzados em um armazém" loading="lazy" decoding="async"></picture></div>
+        <span class="spot__c spot__c--tl" aria-hidden="true"></span>
+        <span class="spot__c spot__c--tr" aria-hidden="true"></span>
+        <span class="spot__c spot__c--bl" aria-hidden="true"></span>
+        <span class="spot__c spot__c--br" aria-hidden="true"></span>
+      </figure>
     </div>
   </section>
 
@@ -977,25 +999,6 @@ p { margin: 0; }
           <div class="qa__a"><p>Pelo WhatsApp (47) 9610-2072, falando direto com o Willian. Informe a cidade da operação, o perfil e a quantidade de profissionais para agilizar a conversa.</p></div>
         </details>
       </div>
-    </div>
-  </section>
-
-  <section class="section section--ink floor" id="contato" aria-labelledby="contato-t">
-    <div class="wrap contact">
-      <div>
-        <h2 id="contato-t"><span class="eyebrow">Contato e orçamento<span class="sr-only">: </span></span><span class="cta-title h2__main" data-r="wipe">Vamos movimentar sua operação?</span></h2>
-        <p class="contact__lead" data-r style="--d:150ms">Conte o que você precisa e fale direto com o Willian.</p>
-        <div class="contact__cta" data-r style="--d:220ms">
-          <a class="btn btn--wa" href="https://wa.me/554796102072?text=Ol%C3%A1%2C%20Willian%21%20Vim%20pelo%20site%20da%20RC%20Log%C3%ADstica%20e%20quero%20falar%20sobre%20m%C3%A3o%20de%20obra%20para%20a%20minha%20opera%C3%A7%C3%A3o." target="_blank" rel="noopener"><span class="btn__ico"><svg class="wa-glyph" aria-hidden="true"><use href="#wa"/></svg></span><span class="btn__txt"><span class="btn__main">Falar com o Willian</span><span class="btn__sub">WhatsApp (47) 9610-2072</span></span><svg class="btn__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M2 10h13M10 4.5 15.5 10 10 15.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></svg></a>
-        </div>
-      </div>
-      <figure class="spot contact__media" data-io>
-        <div class="about__frame"><picture><source type="image/webp" srcset="assets/img/willian-rc-logistica-itajai-560.webp 560w, assets/img/willian-rc-logistica-itajai-850.webp 850w" sizes="(max-width: 880px) 92vw, 40vw"><img src="assets/img/willian-rc-logistica-itajai-850.jpg" width="850" height="1024" alt="Willian, da RC Logística, de braços cruzados em um armazém" loading="lazy" decoding="async"></picture></div>
-        <span class="spot__c spot__c--tl" aria-hidden="true"></span>
-        <span class="spot__c spot__c--tr" aria-hidden="true"></span>
-        <span class="spot__c spot__c--bl" aria-hidden="true"></span>
-        <span class="spot__c spot__c--br" aria-hidden="true"></span>
-      </figure>
     </div>
   </section>
 
@@ -1088,6 +1091,15 @@ p { margin: 0; }
   const contact = document.getElementById('contato');
   const links = [...document.querySelectorAll('.nav__link')];
   const sections = links.map((a) => document.querySelector(a.getAttribute('href')));
+  const story = document.getElementById('sobre');
+  const stage = story.querySelector('.about');
+  const shotBox = document.getElementById('shots');
+  const shots = shotBox.querySelectorAll('.shot');
+  const ticks = document.querySelectorAll('.shots__bar i');
+  const map = document.getElementById('mapa');
+  const centerMap = () => { map.scrollLeft = map.scrollWidth * 0.515 - map.clientWidth / 2; }; /* Itajaí no centro */
+  map.querySelector('img').addEventListener('load', centerMap);
+  centerMap();
   let ticking = false;
   const clamp = (v) => Math.max(0, Math.min(1, v));
   function frame() {
@@ -1102,6 +1114,13 @@ p { margin: 0; }
     route.style.setProperty('--p', p.toFixed(4));
     steps.forEach((s, i) => s.classList.toggle('is-lit', p >= i / steps.length + 0.02));
     if (!reduce && heroPhoto && y < vh * 1.2) heroPhoto.style.setProperty('--py', (y * 0.12).toFixed(1) + 'px');
+    /* fotos: com a seção presa, segue a rolagem dela; solta (celular), segue a passagem da foto pela tela */
+    const st = story.getBoundingClientRect(), sb = shotBox.getBoundingClientRect();
+    const run = st.height - stage.offsetHeight;
+    const q = getComputedStyle(stage).position === 'sticky' ? clamp((64 - st.top) / run) : clamp((vh * 0.6 - sb.top) / (vh * 0.8));
+    const on = Math.min(shots.length - 1, Math.floor(q * shots.length));
+    shots.forEach((s, i) => s.classList.toggle('is-on', i <= on));
+    ticks.forEach((s, i) => s.classList.toggle('is-on', i <= on));
     const c = contact.getBoundingClientRect();
     floatBtn.classList.toggle('is-on', y > vh * 0.7 && !(c.top < vh * 0.6 && c.bottom > vh * 0.3));
     let current = -1;
