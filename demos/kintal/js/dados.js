@@ -65,22 +65,24 @@ const CATEGORIAS = { tudo: "Tudo", kits: "Kits", seda: "Seda e piteira", mao: "P
 
 /* foto = arquivo em img/ · peca = desenho · pers = aceita nome gravado · cores = opções */
 const PRODUTOS = [
-  { id: "seda", nome: "Seda Kintal", cat: "seda", preco: 8, foto: "sedas", pos: "50% 45%", cores: ["Verde","Creme","Laranja"], desc: "Seda com a embalagem ilustrada da casa. Três cores, os ícones do quintal em volta da logo." },
+  { id: "camiseta", grande: 1, nome: "Camiseta Quintal", cat: "vestir", preco: 89, foto: "camiseta", pos: "50% 45%", cores: ["P","M","G","GG"], desc: "Verde noite, com o quintal inteiro nas costas: cadeira, sol, chinelo, caramelo." },
   { id: "isqueiro", nome: "Isqueiro Kintal", cat: "mao", preco: 15, foto: "isqueiros", pos: "38% 50%", pers: 1, cores: ["Verde com logo","Creme estampado","Laranja com K"], desc: "O item que some da roda. Com seu nome fica mais difícil alguém levar sem querer." },
-  { id: "dichavador", nome: "Dichavador de metal", cat: "mao", preco: 45, foto: "dichavadores-duo", pos: "50% 50%", pers: 1, cores: ["Verde","Laranja"], desc: "Metal com quatro partes, borda serrilhada que não escapa da mão e o K na tampa." },
+  { id: "dichavador", foto2: "dichavadores", nome: "Dichavador de metal", cat: "mao", preco: 45, foto: "dichavadores-duo", pos: "50% 50%", pers: 1, cores: ["Verde","Laranja"], desc: "Metal com quatro partes, borda serrilhada que não escapa da mão e o K na tampa." },
+  { id: "seda", nome: "Seda Kintal", cat: "seda", preco: 8, foto: "sedas", pos: "50% 45%", cores: ["Verde","Creme","Laranja"], desc: "Seda com a embalagem ilustrada da casa. Três cores, os ícones do quintal em volta da logo." },
   { id: "vidro", nome: "Piteira de vidro", cat: "seda", preco: 30, foto: "piteiras", pos: "45% 50%", cores: ["Ponta creme","Ponta verde","Ponta âmbar"], desc: "Vidro reutilizável, fácil de lavar, com a ponta colorida." },
+  { id: "cinzeiro", foto2: "cinzeiro", nome: "Cinzeiro da Iris", cat: "casa", preco: 59, foto: "cinzeiros-duo", pos: "50% 50%", cores: ["Barro","Verde"], desc: "Peça autoral, feita pela Iris. Cada um sai um pouco diferente do outro." },
+  { id: "bandeja", foto2: "bandeja-reta", nome: "Bandeja de bambu com encaixe", cat: "casa", preco: 59, foto: "bandeja", pos: "45% 50%", pers: 1, desc: "Bambu com área funda pra trabalhar e encaixe lateral. Gravação a laser com o seu nome." },
   { id: "papel", nome: "Piteira de papel", cat: "seda", preco: 6, foto: "piteiras-papel", pos: "50% 50%", cores: ["Verde","Creme"], desc: "Bloquinho de papel firme, fácil de enrolar. Cabe junto da seda." },
-  { id: "cinzeiro", nome: "Cinzeiro da Iris", cat: "casa", preco: 59, foto: "cinzeiros-duo", pos: "50% 50%", cores: ["Barro","Verde"], desc: "Peça autoral, feita pela Iris. Cada um sai um pouco diferente do outro." },
-  { id: "bandeja", nome: "Bandeja de bambu com encaixe", cat: "casa", preco: 59, foto: "bandeja", pos: "45% 50%", pers: 1, desc: "Bambu com área funda pra trabalhar e encaixe lateral. Gravação a laser com o seu nome." },
-  { id: "bandeja-reta", nome: "Bandeja de bambu retangular", cat: "casa", preco: 55, foto: "bandeja-reta", pos: "50% 50%", pers: 1, desc: "Área grande e lisa, boa pra gravar nome, frase ou desenho." },
+  { id: "trio", largo: 1, nome: "Trio de isqueiros", cat: "presente", preco: 39, foto: "isqueiros", pos: "50% 48%", desc: "Os três modelos juntos: verde com a logo, creme estampado e laranja com o K. Um pra você, dois pra emprestar." },
   { id: "cuia", nome: "Cuia de silicone", cat: "mao", preco: 40, peca: "cuia", estampa: "colorido", fundo: "#14605F", cores: ["Laranja","Verde","Mostarda"], desc: "Não quebra, não faz barulho e lava na pia." },
+  { id: "caixa", nome: "Caixa presente", cat: "presente", preco: 15, foto: "kit-presente", pos: "50% 55%", pers: 1, desc: "A caixa estampada da casa, com etiqueta pra escrever o nome de quem vai ganhar." },
+  { id: "bong", grande: 1, nome: "Bong de vidro", cat: "casa", preco: 149, foto: "bong", pos: "50% 50%", desc: "Base larga, vidro transparente e a logo subindo pelo tubo." },
+  { id: "bandeja-reta", foto2: "bandeja", nome: "Bandeja de bambu retangular", cat: "casa", preco: 55, foto: "bandeja-reta", pos: "50% 50%", pers: 1, desc: "Área grande e lisa, boa pra gravar nome, frase ou desenho." },
   { id: "slick", nome: "Slick de silicone", cat: "mao", preco: 12, peca: "slick", estampa: "kintal", fundo: "#1F7A7A", cores: ["Laranja e mostarda","Verde e creme","Sortido"], desc: "Potinho de silicone antiaderente com tampa. Várias combinações de cor." },
-  { id: "tesoura", nome: "Tesoura dobrável", cat: "mao", preco: 25, peca: "tesoura", estampa: "faroeste", fundo: "#A63D1F", cores: ["Metal","Plástico preto"], desc: "Dobra inteira e some no estojo. Ponta fina, corte limpo." },
-  { id: "portabeck", nome: "Porta-beck", cat: "mao", preco: 10, peca: "portabeck", estampa: "kintal", fundo: "#0F2A22", cores: ["Laranja","Verde","Preto"], desc: "Tubo com tampa de pressão. Guarda inteiro, segura o cheiro e não amassa no bolso." },
-  { id: "bong", nome: "Bong de vidro", cat: "casa", preco: 149, foto: "bong", pos: "50% 50%", desc: "Base larga, vidro transparente e a logo subindo pelo tubo." },
-  { id: "camiseta", nome: "Camiseta Quintal", cat: "vestir", preco: 89, foto: "camiseta", pos: "50% 45%", cores: ["P","M","G","GG"], desc: "Verde noite, com o quintal inteiro nas costas: cadeira, sol, chinelo, caramelo." },
-  { id: "bone", nome: "Boné laranja", cat: "vestir", preco: 79, foto: "bone", pos: "40% 50%", desc: "Cinco gomos, aba reta e o K bordado na frente." },
   { id: "adesivos", nome: "Pack de adesivos", cat: "vestir", preco: 8, foto: "adesivos", pos: "46% 50%", desc: "Os símbolos da Kintal pra colar no estojo, na garrafa ou no caderno." },
+  { id: "tesoura", nome: "Tesoura dobrável", cat: "mao", preco: 25, peca: "tesoura", estampa: "faroeste", fundo: "#A63D1F", cores: ["Metal","Plástico preto"], desc: "Dobra inteira e some no estojo. Ponta fina, corte limpo." },
+  { id: "bone", largo: 1, nome: "Boné laranja", cat: "vestir", preco: 79, foto: "bone", pos: "40% 50%", desc: "Cinco gomos, aba reta e o K bordado na frente." },
+  { id: "portabeck", nome: "Porta-beck", cat: "mao", preco: 10, peca: "portabeck", estampa: "kintal", fundo: "#0F2A22", cores: ["Laranja","Verde","Preto"], desc: "Tubo com tampa de pressão. Guarda inteiro, segura o cheiro e não amassa no bolso." },
   { id: "placa", nome: "Plaquinha de MDF", cat: "casa", preco: 12, peca: "placa", estampa: "mato", fundo: "#8E9F63", pers: 1, desc: "Plaquinha de parede com símbolo e nome gravados." },
-  { id: "caixa", nome: "Caixa presente", cat: "presente", preco: 15, foto: "kit-presente", pos: "50% 55%", pers: 1, desc: "A caixa estampada da casa, com etiqueta pra escrever o nome de quem vai ganhar." }
+  { id: "sacola", nome: "Sacola Kintal", cat: "presente", preco: 15, foto: "sacola", pos: "52% 50%", desc: "Papel firme e alça de cordão, pra entregar o presente do jeito certo." }
 ];

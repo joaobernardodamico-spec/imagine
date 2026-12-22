@@ -82,6 +82,7 @@ function usaPerfil(id) {
   desenhaKit(); $("#monte").scrollIntoView({ behavior: calmo ? "auto" : "smooth" });
 }
 desenhaKit();
+$("#monta-presente").onclick = () => { kit.base = "caixa"; desenhaKit(); $("#monte").scrollIntoView({ behavior: calmo ? "auto" : "smooth" }); campoNome.focus({ preventScroll: true }); };
 
 /* ---------- Perfis ---------- */
 $("#lista-perfis").innerHTML = PERFIS.map(p => `<li style="--c:${p.cor};--t:${p.tinta}"><svg class="pic" viewBox="0 0 100 100" aria-hidden="true">${ic(p.icone, 50, 50, 100, "currentColor")}</svg><h3>${p.nome}</h3><p>${p.texto}</p><div class="mini">${kitSVG(p.kit)}</div><button type="button" data-perfil="${p.id}">Abrir esse kit <span>${real(contaKit(p.kit).total)}</span></button></li>`).join("");
@@ -89,12 +90,13 @@ $("#lista-perfis").onclick = ev => { const b = ev.target.closest("[data-perfil]"
 
 /* ---------- Catálogo ---------- */
 const TODOS = [
-  ...PERFIS.map(p => ({ id: "kit-" + p.id, nome: "Kit " + p.nome.replace(/^Quem /, "pra quem "), cat: "kits", preco: contaKit(p.kit).total, kit: p.kit, pers: 1, perfil: p.id, fundo: ESTAMPAS[p.kit.estampa].l, desc: p.texto })),
-  ...PRODUTOS
+  ...PRODUTOS,
+  ...PERFIS.map(p => ({ id: "kit-" + p.id, nome: "Kit " + p.nome.replace(/^Quem /, "pra quem "), cat: "kits", preco: contaKit(p.kit).total, kit: p.kit, pers: 1, perfil: p.id, fundo: ESTAMPAS[p.kit.estampa].l, desc: p.texto }))
 ];
+const temTam = p => p.cat === "vestir" && p.cores;
 const filtro = { cat: "tudo", teto: 0, pers: false, busca: "", ordem: "casa" };
 const limpo = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-const imagem = (p, grande) => p.foto ? `<img src="img/${p.foto}.webp" alt="${esc(p.nome)}" loading="${grande ? "eager" : "lazy"}" style="object-position:${p.pos}">`
+const imagem = (p, grande) => p.foto ? `<img src="img/${p.foto}.webp" alt="${esc(p.nome)}" loading="${grande ? "eager" : "lazy"}" style="object-position:${p.pos}">${p.foto2 && !grande ? `<img class="outra" src="img/${p.foto2}.webp" alt="" loading="lazy">` : ""}`
   : p.kit ? `<div class="arte" style="background:${p.fundo}">${kitSVG(p.kit)}</div>` : `<div class="arte cheia">${pecaSVG(p.peca, ESTAMPAS[p.estampa], p.fundo)}</div>`;
 
 $("#cats").innerHTML = Object.entries(CATEGORIAS).map(([id, n]) => `<button type="button" data-cat="${id}">${n}</button>`).join("");
@@ -107,7 +109,7 @@ function mostra() {
   $$("[data-teto]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.teto === filtro.teto));
   $("#so-pers").setAttribute("aria-pressed", filtro.pers);
   $("#conta").textContent = l.length === 1 ? "1 produto" : `${l.length} produtos`;
-  $("#grade").innerHTML = l.length ? l.map(p => `<li><button type="button" class="card" data-id="${p.id}"><span class="foto">${imagem(p)}${p.pers ? '<em>Dá pra personalizar</em>' : ""}</span><b>${p.nome}</b><span class="preco">${real(p.preco)}</span></button></li>`).join("")
+  $("#grade").innerHTML = l.length ? l.map(p => `<li class="${p.grande ? "grande" : p.largo ? "largo" : ""}"><button type="button" class="card" data-id="${p.id}"><span class="foto">${imagem(p)}${p.pers ? '<em>Dá pra personalizar</em>' : ""}</span><b>${p.nome}</b><span class="preco">${real(p.preco)}</span></button><button type="button" class="mais" data-mais="${p.id}" aria-label="${temTam(p) ? "Escolher tamanho:" : "Pôr na sacola:"} ${esc(p.nome)}">${temTam(p) ? "Escolher tamanho" : "Pôr na sacola"}</button></li>`).join("")
     : `<li class="nada"><p>Nada com esse filtro por aqui.</p><button type="button" class="bt" id="limpar">Limpar filtros</button></li>`;
 }
 $("#cats").onclick = ev => { const b = ev.target.closest("[data-cat]"); if (b) { filtro.cat = b.dataset.cat; mostra(); } };
@@ -117,6 +119,14 @@ $("#busca").oninput = ev => { filtro.busca = ev.target.value; mostra(); };
 $("#ordem").onchange = ev => { filtro.ordem = ev.target.value; mostra(); };
 $("#grade").onclick = ev => {
   if (ev.target.id === "limpar") { Object.assign(filtro, { cat: "tudo", teto: 0, pers: false, busca: "" }); $("#busca").value = ""; return mostra(); }
+  const m = ev.target.closest("[data-mais]");
+  if (m) {
+    const p = TODOS.find(x => x.id === m.dataset.mais);
+    if (temTam(p)) return abre(p.id);
+    poeNaSacola({ nome: p.nome, preco: p.preco, prod: p.id, kit: p.kit ? { ...p.kit, nome: "" } : null, det: p.cores ? p.cores[0] : "" }, true);
+    m.textContent = "Tá na sacola"; m.classList.add("ok"); clearTimeout(m.t); m.t = setTimeout(() => { m.textContent = "Pôr na sacola"; m.classList.remove("ok"); }, 1400);
+    return;
+  }
   const c = ev.target.closest("[data-id]"); if (c) abre(c.dataset.id);
 };
 mostra();
@@ -141,16 +151,23 @@ function abre(id) {
   };
 }
 document.addEventListener("click", ev => { const a = ev.target.closest("[data-abre]"); if (a) { ev.preventDefault(); abre(a.dataset.abre); } });
+/* etiquetas de preço no quintal ilustrado */
+$$(".cena [data-tag]").forEach(g => {
+  if (innerWidth < 760 && g.dataset.abre === "camiseta") return; // fora do recorte no celular
+  const p = PRODUTOS.find(x => x.id === g.dataset.abre), [x, y] = g.dataset.tag.split(",").map(Number), t = innerWidth < 760 ? 32 : 23;
+  const txt = `${p.nome.split(" ")[0]} ${real(p.preco).replace(",00", "")}`, w = txt.length * t * .54 + t * 1.2;
+  g.insertAdjacentHTML("beforeend", `<rect x="${x - w / 2}" y="${y - t * .85}" width="${w}" height="${t * 1.7}" rx="8" fill="#FFF8E9"/><text x="${x}" y="${y + t * .33}" text-anchor="middle" font-size="${t}" font-weight="600" fill="#0F2A22">${txt}</text>`);
+});
 $$(".cena [data-abre]").forEach(g => g.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); abre(g.dataset.abre); } });
 
 /* ---------- Sacola ---------- */
 const sacola = $("#sacola");
 let itens = guarda.ler("kintal-sacola", []); if (!Array.isArray(itens)) itens = [];
 itens = itens.filter(i => (!i.prod || TODOS.some(p => p.id === i.prod)) && (!i.kit || (BASES[i.kit.base] && ESTAMPAS[i.kit.estampa])));
-function poeNaSacola(n) {
+function poeNaSacola(n, quieto) {
   const igual = itens.find(i => i.nome === n.nome && i.det === n.det && i.preco === n.preco);
   igual ? igual.qtd++ : itens.push({ ...n, qtd: 1 });
-  pintaSacola(); if (!sacola.open) sacola.showModal();
+  pintaSacola(); if (!quieto && !sacola.open) sacola.showModal();
 }
 function pintaSacola() {
   guarda.por("kintal-sacola", itens);
