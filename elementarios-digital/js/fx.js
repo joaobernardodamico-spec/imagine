@@ -316,6 +316,34 @@ const FX = (() => {
     }
   }
 
+  // ── a carta sobe e cai na mesa com peso
+  function slam(el, from, r) {
+    const a = center(from), z = center(r), dx = a.x - z.x, dy = a.y - z.y, s = from.width / r.width;
+    const color = REALM_HEX[el.dataset.realm] || REALM_HEX.teal;
+    el.style.zIndex = 30;
+    el.animate([
+      { transform: `translate(${dx}px,${dy}px) scale(${s})` },
+      { transform: `translate(${dx * 0.12}px,${dy * 0.12 - 44}px) scale(1.34)`, offset: 0.55, easing: 'cubic-bezier(.7,0,1,.6)' },
+      { transform: 'scale(.95)', offset: 0.8, easing: 'ease-out' },
+      { transform: 'none' },
+    ], { duration: 520, easing: 'cubic-bezier(.2,.7,.4,1)' }).onfinish = () => { el.style.zIndex = ''; };
+    setTimeout(() => { shockwave(r, color); particles(z.x, r.bottom - 6, { color, count: 14, spread: 95, size: 6, shape: 'shard', rise: 14 }); quake(3); }, 410);
+  }
+  // tremor curto da cena
+  function quake(amt = 4) {
+    if (reduce) return;
+    document.querySelectorAll('#mesa, .arena, .counter').forEach(e => e.animate([{ translate: '0 0' }, { translate: `0 ${amt}px` }, { translate: `${amt / 2}px ${-amt / 2}px` }, { translate: '0 0' }], { duration: 230, easing: 'ease-out' }));
+  }
+  // o disco do botão gira em 3D
+  function flip(sel) {
+    const e = document.querySelector(sel);
+    if (e && !reduce) e.animate([{ transform: 'perspective(400px) rotateY(0)', filter: 'brightness(1.9)' }, { transform: 'perspective(400px) rotateY(180deg)', filter: 'brightness(1.4)' }, { transform: 'perspective(400px) rotateY(360deg)', filter: 'brightness(1)' }], { duration: 620, easing: 'cubic-bezier(.3,.7,.2,1)' });
+  }
+  // a taverna recolhe tudo antes da luta
+  function leave(sel) {
+    document.querySelectorAll(sel).forEach((e, i) => e.animate([{ opacity: 1 }, { opacity: 0, translate: '0 -26px' }], { duration: 260, delay: Math.min(i * 22, 160), easing: 'ease-in', fill: 'forwards' }));
+  }
+
   // ── transição genérica entre dois renders
   function transition(before, fx = {}) {
     if (reduce) return;
@@ -327,21 +355,26 @@ const FX = (() => {
     after.forEach((el, key) => {
       const b = before.get(key);
       const r = el.getBoundingClientRect();
+      if (b && fx.kind === 'play' && key === fx.key) { slam(el, b.rect, r); return; }
       if (b) {
         const dx = b.rect.left - r.left, dy = b.rect.top - r.top;
         if (Math.abs(dx) + Math.abs(dy) > 2) el.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
-        if (fx.kind === 'play' && key === fx.key) setTimeout(() => ripple(el, REALM_HEX[el.dataset.realm] || REALM_HEX.teal), 380);
         return;
       }
       // elemento novo
       if (fx.kind === 'buy' && fx.fromRect && el.dataset.zone === 'hand') {
-        const dx = fx.fromRect.left - r.left, dy = fx.fromRect.top - r.top;
+        // sai da mesa, vira no ar e pousa na sua frente
+        const a = center(fx.fromRect), z = center(r), dx = a.x - z.x, dy = a.y - z.y, s = fx.fromRect.width / (el.offsetWidth || r.width);
+        const color = REALM_HEX[el.dataset.realm] || REALM_HEX.teal;
+        el.style.zIndex = 30;
         el.animate([
-          { transform: `translate(${dx}px,${dy}px) scale(1)`, filter: 'brightness(1.6)' },
-          { transform: `translate(${dx * 0.5}px,${dy * 0.5 - 50}px) scale(1.12) rotate(-4deg)`, offset: 0.45 },
+          { transform: `translate(${dx}px,${dy}px) scale(${s})`, filter: 'brightness(1.5)' },
+          { transform: `translate(${dx}px,${dy - 46}px) scale(${s * 1.22}) rotateZ(-3deg)`, filter: 'brightness(1.25)', offset: 0.24, easing: 'cubic-bezier(.5,0,.3,1)' },
+          { transform: `translate(${dx * 0.35}px,${dy * 0.45 - 60}px) scale(1.18) rotateZ(5deg)`, offset: 0.66, easing: 'cubic-bezier(.4,0,.3,1)' },
           { transform: 'none', filter: 'brightness(1)' },
-        ], { duration: 520, easing: 'cubic-bezier(.3,.7,.3,1)' });
-        setTimeout(() => particles(r.left + r.width / 2, r.top + r.height / 2, { color: REALM_HEX.teal, count: 10, spread: 50, size: 4 }), 500);
+        ], { duration: 680 }).onfinish = () => { el.style.zIndex = ''; };
+        particles(a.x, fx.fromRect.bottom, { color, count: 14, spread: 60, size: 5, rise: 26 });
+        for (let i = 1; i < 7; i++) setTimeout(() => { const q = el.getBoundingClientRect(); if (q.width) particles(q.left + q.width / 2, q.top + q.height / 2, { color, count: 3, spread: 26, size: 5, dur: 500 }); }, 150 + i * 65);
       } else if (fx.kind === 'reroll' && el.dataset.zone === 'shop') {
         el.animate([{ transform: 'rotateY(90deg) translateY(-10px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, delay: 120 + newIdx++ * 70, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards' });
       } else if (el === golden) {
@@ -383,7 +416,7 @@ const FX = (() => {
     });
   }
 
-  return { snapshot, transition, particles, flyTo, pulse, ripple, burst, shatter, floatText, shake, lunge, attack, relicFx, REALM_HEX, rectOf, center,
+  return { flip, quake, leave, snapshot, transition, particles, flyTo, pulse, ripple, burst, shatter, floatText, shake, lunge, attack, relicFx, REALM_HEX, rectOf, center,
     resetVideos() { seenVideo.clear(); },
     takePending() { const ms = pendingMs; pendingMs = 0; return ms; } };
 })();
@@ -416,10 +449,35 @@ const Scene = (() => {
     }
   }
   function init() {
-    // a mesa da taverna: uma camada por reino, troca com o Vira (crossfade)
+    // a taverna é sempre a mesma cena; as luzes tremem por cima da pintura (posições em px da arte, 1672×941)
     const mesa = document.createElement('div'); mesa.id = 'mesa';
-    mesa.innerHTML = ['neutra', 'fogo', 'agua', 'ar', 'terra'].map(r => `<div class="m-${r}" style="background-image:url('assets/ui/mesa-${r}.webp')"></div>`).join('');
+    const luzes = [[98, 205], [250, 540], [1515, 460], [757, 338], [640, 318], [1296, 338], [1225, 205], [1655, 165], [567, 118], [461, 218], [1381, 80]];
+    mesa.innerHTML = `<div class="cena">${luzes.map(([x, y], i) => `<i class="luz" style="left:${x / 16.72}%;top:${y / 9.41}%;animation-delay:${-i * 0.7}s;animation-duration:${2.2 + (i % 4) * 0.5}s"></i>`).join('')}</div>`;
     document.body.prepend(mesa);
+    // mãos do Feiticeiro e objetos que reagem ao clique
+    const maos = document.createElement('div'); maos.id = 'maos';
+    maos.innerHTML = '<div class="m me"><img src="assets/ui/mao-e.webp" alt=""></div><div class="m md"><img src="assets/ui/mao-d.webp" alt=""></div>';
+    const pontos = document.createElement('div'); pontos.id = 'pontos';
+    const P = [[1492, 662, 50, 84, 'cristal', '#ff6a3d', 0], [1552, 655, 54, 100, 'cristal', '#4aa8ff', 1], [1606, 664, 46, 84, 'cristal', '#56e07a', 2], [1650, 660, 42, 84, 'cristal', '#b69cff', 3],
+      [165, 500, 110, 130, 'caneca', '#fff3d0', 0], [250, 565, 74, 90, 'vela', '#ffb35a', 0], [1515, 480, 66, 90, 'vela', '#ffb35a', 0], [98, 220, 70, 90, 'vela', '#ffb35a', 0],
+      [235, 306, 90, 120, 'runa', '#ff6a3d', 0], [416, 348, 56, 90, 'runa', '#4aa8ff', 1], [540, 370, 44, 70, 'runa', '#56e07a', 2], [1462, 346, 64, 104, 'runa', '#ffd257', 3], [1572, 350, 84, 118, 'runa', '#b69cff', 4]];
+    pontos.innerHTML = P.map(([x, y, w, h, t, c, n]) => `<b data-t="${t}" data-c="${c}" data-n="${n}" style="left:calc(var(--ox) + ${x} * var(--su));top:calc(var(--oy) + ${y} * var(--su));width:calc(${w} * var(--su));height:calc(${h} * var(--su))"></b>`).join('');
+    const app = document.getElementById('app');
+    app.before(pontos, maos);
+    pontos.addEventListener('pointerdown', e => {
+      const b = e.target.closest('b'); if (!b) return;
+      const { t, c, n } = b.dataset, r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      if (t === 'cristal') { SFX.glass(+n); FX.particles(x, y, { color: c, count: 18, spread: 70, size: 7, shape: 'shard', rise: 30 }); }
+      else if (t === 'caneca') { SFX.glug(); FX.particles(x, r.top + 14, { color: c, count: 16, spread: 44, size: 8, rise: 34, dur: 900 }); }
+      else if (t === 'vela') { SFX.puff(); FX.particles(x, r.top + 10, { color: c, count: 16, spread: 34, size: 6, rise: 70, shape: 'ember', dur: 900 }); }
+      else { SFX.glass(+n); FX.particles(x, y, { color: c, count: 22, spread: 90, size: 5 }); }
+    });
+    // as mãos acompanham de leve o mouse
+    addEventListener('pointermove', e => {
+      const x = e.clientX / innerWidth - 0.5, y = e.clientY / innerHeight - 0.5;
+      maos.children[0].style.setProperty('--px', (x * 22).toFixed(1)); maos.children[0].style.setProperty('--py', (y * 12).toFixed(1));
+      maos.children[1].style.setProperty('--px', (x * 22).toFixed(1)); maos.children[1].style.setProperty('--py', (y * 12).toFixed(1));
+    }, { passive: true });
     cv = document.createElement('canvas'); cv.id = 'motes';
     document.body.prepend(cv);
     ctx = cv.getContext('2d');
@@ -429,5 +487,39 @@ const Scene = (() => {
     raf = requestAnimationFrame(frame);
     document.addEventListener('visibilitychange', () => { if (document.hidden) cancelAnimationFrame(raf); else raf = requestAnimationFrame(frame); });
   }
-  return { init };
+  // gestos das mãos
+  function hand(kind) {
+    const [e, d] = document.querySelectorAll('#maos .m');
+    if (!e || !e.offsetWidth) return;
+    const go = (el, mid, dur = 520) => el.animate([{ transform: 'none' }, { transform: mid, offset: 0.4, easing: 'cubic-bezier(.3,0,.3,1)' }, { transform: 'none' }], { duration: dur, easing: 'cubic-bezier(.2,.8,.3,1)' });
+    if (kind === 'grab') go(d, 'translate(-24%,-15%) rotate(-7deg)', 640);
+    else if (kind === 'push') { go(e, 'translate(13%,-10%) rotate(4deg)'); go(d, 'translate(-13%,-10%) rotate(-4deg)'); }
+    else if (kind === 'sweep') { go(e, 'translate(26%,-13%) rotate(10deg)', 560); go(d, 'translate(-9%,-5%) rotate(-3deg)', 560); }
+    else { go(e, 'translate(5%,11%)', 340); go(d, 'translate(-5%,11%)', 340); }
+  }
+  // portões: fecham, o selo gira, a tela troca por trás e eles se abrem para a taverna
+  function gate(swap) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return swap();
+    const g = document.createElement('div'); g.id = 'portao';
+    g.innerHTML = `<div class="folha fe"><b style="--g:var(--agua)"><i class="sym sym-agua"></i></b><b style="--g:var(--ar)"><i class="sym sym-ar"></i></b></div><div class="folha fd"><b style="--g:var(--fogo)"><i class="sym sym-fogo"></i></b><b style="--g:var(--terra)"><i class="sym sym-terra"></i></b></div><div class="selo"><img src="assets/ui/monograma.webp" alt=""></div>`;
+    document.body.appendChild(g);
+    const [fe, fd, selo] = g.children, o = { fill: 'both' };
+    SFX.gate();
+    fe.animate([{ transform: 'translateX(-101%)' }, { transform: 'none' }], { ...o, duration: 420, easing: 'cubic-bezier(.6,0,.9,.6)' });
+    fd.animate([{ transform: 'translateX(101%)' }, { transform: 'none' }], { ...o, duration: 420, easing: 'cubic-bezier(.6,0,.9,.6)' });
+    selo.animate([{ transform: 'scale(0) rotateY(-180deg)' }, { transform: 'scale(0) rotateY(-180deg)', offset: 0.42 }, { transform: 'scale(1.12) rotateY(120deg)', offset: 0.75 }, { transform: 'scale(1) rotateY(360deg)' }], { ...o, duration: 1000, easing: 'cubic-bezier(.3,.7,.3,1)' });
+    setTimeout(() => {
+      swap();
+      SFX.gateOpen();
+      const cena = document.querySelector('#mesa .cena');
+      if (cena) cena.animate([{ transform: 'scale(1.32)', filter: 'brightness(1.7)' }, { transform: 'none', filter: 'none' }], { duration: 1500, easing: 'cubic-bezier(.2,.7,.2,1)' });
+      selo.animate([{ transform: 'scale(1)', opacity: 1, filter: 'brightness(1)' }, { transform: 'scale(1.25)', opacity: 1, filter: 'brightness(2.6)', offset: 0.35 }, { transform: 'scale(2.4)', opacity: 0, filter: 'brightness(4)' }], { ...o, duration: 520, easing: 'ease-in' });
+      fe.animate([{ transform: 'none' }, { transform: 'rotateY(76deg) translateX(-24%)' }], { ...o, duration: 900, delay: 200, easing: 'cubic-bezier(.6,0,.3,1)' });
+      fd.animate([{ transform: 'none' }, { transform: 'rotateY(-76deg) translateX(24%)' }], { ...o, duration: 900, delay: 200, easing: 'cubic-bezier(.6,0,.3,1)' });
+      g.style.pointerEvents = 'none';
+      g.animate([{ opacity: 1 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }], { ...o, duration: 1120 });
+      setTimeout(() => g.remove(), 1150);
+    }, 1120);
+  }
+  return { init, hand, gate };
 })();

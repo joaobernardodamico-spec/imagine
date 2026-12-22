@@ -2,7 +2,7 @@
 
 const $ = s => document.querySelector(s);
 const app = $('#app');
-const UI = { tab: 'comb', fTier: 'meu', fRealm: null, fTribe: null, onlyWish: false, targeting: null,
+const UI = { tab: 'build', fTier: 'meu', fRealm: null, fTribe: null, onlyWish: false, targeting: null,
   timer: 0, timerMax: 30, timerOn: true, interval: null, speed: 1, drag: null, phase: 'menu', grim: false };
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -27,6 +27,8 @@ const ICON = {
   snow: () => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9.5 3.8L12 6l2.5-2.2M9.5 20.2L12 18l2.5 2.2M4.6 10.6l3.1-.8-.8-3.1M19.4 13.4l-3.1.8.8 3.1M4.6 13.4l3.1.8-.8 3.1M19.4 10.6l-3.1-.8.8-3.1"/></svg>`,
   pin: () => `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M15 2l7 7-2 1-4 4 .5 5-1.5 1.5-4.5-4.5L4 22l-1-1 5.5-6.5L4 10l1.5-1.5 5 .5 4-4z"/></svg>`,
   reroll: () => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 0 0-14.5-4.5L3 9M4 13a8 8 0 0 0 14.5 4.5L21 15"/><path d="M3 4v5h5M21 20v-5h-5"/></svg>`,
+  swords: () => `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 2l5 1 9.5 9.5-2 2L5 5zM22 2l-5 1-4.2 4.2 2 2L19 5zM11.2 11.8l-2-2-1.7 1.7 2 2zM5 14l1.5-1.5 5 5L10 19l-1.6-1.6-3.6 3.6-1.8-1.8 3.6-3.6zM19 14l-1.5-1.5-5 5L14 19l1.6-1.6 3.6 3.6 1.8-1.8-3.6-3.6z"/></svg>`,
+  combo: () => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="6" width="9" height="13" rx="1.5" transform="rotate(-10 7.5 12.5)"/><rect x="11.5" y="5" width="9" height="13" rx="1.5" transform="rotate(10 16 11.5)"/></svg>',
   up: () => `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l7 9h-4v5H9v-5H5z"/><path d="M8 18h8l-1 4H9z" opacity=".6"/></svg>`,
   sell: () => `<svg viewBox="0 0 24 24" fill="none" stroke="#f1c35a" stroke-width="1.8"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v5c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 11v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/></svg>`,
   burn: () => `<svg viewBox="0 0 24 24" fill="#ff8a4a"><path d="M12 1.5c.8 3.6 4.9 5.5 4.9 10.6a4.9 4.9 0 0 1-9.8 0c0-2.6 1.4-3.9 2-6 .9 1.1 1.6 2.3 1.9 3.9.9-2.8 1.3-5.2 1-8.5z"/><path d="M5 20h14" stroke="#ff8a4a" stroke-width="2"/></svg>`,
@@ -77,6 +79,9 @@ function toast(msg) {
 }
 
 // ───────────────────────────── cartas
+const cardActs = (m, sv) => `<button class="b-sell" data-act="sell" data-uid="${m.uid}" title="Vender: +${sv} ouro">${ICON.sell()}<span>Vender +${sv}</span></button><button class="b-burn" data-act="burn" data-uid="${m.uid}" title="Queimar: +${m.golden ? 3 : 1} Éter de ${REALMS[m.realm].name}">${ICON.burn()}<span>Queimar +${m.golden ? 3 : 1} Éter</span></button>`;
+// leque da mão: ângulo e altura de cada carta
+const fan = (i, n) => { const k = i - (n - 1) / 2; return `--k:${k};--k2:${(k * k).toFixed(2)};--gap:${n > 1 ? Math.min(8, Math.floor((760 - 128 * n) / (n - 1))) : 0};`; };
 function minionCard(m, zone, extra = {}) {
   const c = CARD_BY_ID[m.id];
   const kws = (m.kw instanceof Set ? [...m.kw] : m.kw || []);
@@ -88,13 +93,13 @@ function minionCard(m, zone, extra = {}) {
   const kwIcons = kws.map(k => (ICON.kw[k] ? `<i title="${KEYWORDS[k].name}">${ICON.kw[k]}</i>` : '')).join('');
   const sv = SELL_VALUE_BY_TIER[m.tier] + (m.golden ? 1 : 0);
   let acts = '';
-  if (zone === 'hand') acts = `<div class="acts"><button data-act="play" data-uid="${m.uid}">Jogar</button><button class="b-sell" data-act="sell" data-uid="${m.uid}">Vender +${sv}</button><button class="b-burn" data-act="burn" data-uid="${m.uid}">Queimar +${m.golden ? 3 : 1} Éter</button></div>`;
-  if (zone === 'board' && !UI.targeting) acts = `<div class="acts"><button class="b-sell" data-act="sell" data-uid="${m.uid}">Vender +${sv}</button><button class="b-burn" data-act="burn" data-uid="${m.uid}">Queimar +${m.golden ? 3 : 1} Éter</button></div>`;
+  if (zone === 'hand') acts = `<div class="acts"><button class="b-play" data-act="play" data-uid="${m.uid}">Jogar</button>${cardActs(m, sv)}</div>`;
+  if (zone === 'board' && !UI.targeting) acts = `<div class="acts">${cardActs(m, sv)}</div>`;
   const dmg = extra.dmg ? `<div class="dmg">-${extra.dmg}</div>` : '';
   const draggable = '';
   const act = extra.act ? `data-act="${extra.act}"` : '';
   const key = extra.key || (zone === 'shop' ? 's' : zone === 'combat' ? 'c' : 'm') + m.uid;
-  return `<div class="${classes}" style="--realm:${realmVar(m.realm)};background-image:url('${c ? c.art : ''}')" data-card="${m.id || ''}" data-golden="${m.golden ? 1 : 0}"
+  return `<div class="${classes}" style="${extra.style || ''}--realm:${realmVar(m.realm)};background-image:url('${c ? c.art : ''}')" data-card="${m.id || ''}" data-golden="${m.golden ? 1 : 0}"
     data-uid="${m.uid || ''}" data-key="${key}" data-zone="${zone}" data-realm="${m.realm}" data-tribe="${m.tribe || ''}" ${draggable} ${act}>
     <div class="shine"></div>${tier}<div class="rl">${rIcon(m.realm)}</div>
     ${c && c.dividend ? '<div class="div" title="Dividendos">+$</div>' : ''}
@@ -112,25 +117,23 @@ function shopCard(p, s, owned = {}) {
   const m = { ...c, uid: s.uid, golden: false };
   const have = owned[s.id] || 0;
   const cls = [p.wishlist.has(s.id) ? 'wish' : '', s.frozen ? 'frozen' : '', s.frozen === 'card' ? 'frozen-card' : ''].join(' ');
-  // lacaio custa sempre 2: o preço só aparece quando foge disso (Manilha 3, desconto do Anel)
-  const odd = cost !== CONFIG.minionCost;
-  const why = c.tribe === G.manilha ? 'Manilha: custa 3' : 'Anel da Maré: 1ª compra da rodada mais barata';
+  const why = cost > CONFIG.minionCost ? 'Manilha: custa mais' : cost < CONFIG.minionCost ? 'Anel da Maré: 1ª compra da rodada mais barata' : 'Preço em ouro';
   return minionCard(m, 'shop', { cls, act: 'buy', trio: have ? (have >= 2 ? 'EVO' : `${have}/3`) : '', trioReady: have >= 2, after:
-    `${odd ? `<div class="cost ${cost > CONFIG.minionCost ? 'up' : 'down'}" title="${why}">${ICON.coin()}${cost}</div>` : ''}
+    `<i class="ped"></i><div class="cost ${cost > CONFIG.minionCost ? 'up' : cost < CONFIG.minionCost ? 'down' : ''}" title="${why}">${ICON.coin()}${cost}</div>
      ${s.frozen ? '<div class="ice"></div>' : ''}
      <button class="frz ${s.frozen === 'card' ? 'on' : ''}" data-act="freezecard" data-uid="${s.uid}" title="${s.frozen === 'card' ? 'Descongelar (devolve o Éter)' : `Congelar só esta carta · ${CONFIG.freezeCardEther} Éter de ${REALMS[c.realm].name}`}">${ICON.snow()}</button>` });
 }
 
-function spellCard(p, item, zone) {
+function spellCard(p, item, zone, style = '') {
   if (item.mago) {
     return `<div class="card mago shop" style="--realm:var(--eter)" data-act="mago" data-mago="1" data-key="p${item.uid}" data-zone="spellshop" data-realm="eter">
-      <div class="shine"></div><div class="cost">${ICON.coin()}${MAGO_COST}</div><div class="rk">✦</div><div class="nm">Mago</div></div>`;
+      <div class="shine"></div><i class="ped"></i><div class="cost">${ICON.coin()}${MAGO_COST}</div><div class="nm">Mago</div></div>`;
   }
   const sp = SPELL_BY_ID[item.spell];
   const cost = zone === 'shop' ? `<div class="cost eth">${etherIcons(spellCost(p, sp.id))}</div>` : '';
   const act = zone === 'shop' ? 'spellbuy' : 'cast';
-  return `<div class="card spell ${zone}" data-act="${act}" data-uid="${item.uid}" data-spell="${sp.id}" data-key="${zone === 'shop' ? 'p' : 'm'}${item.uid}" data-zone="${zone}" data-realm="eter" >
-    <div class="shine"></div>${cost}<div class="sig">${ICON.sigil()}</div><div class="nm">${esc(sp.name)}</div></div>`;
+  return `<div class="card spell ${zone}" data-act="${act}" data-uid="${item.uid}" data-spell="${sp.id}" data-key="${zone === 'shop' ? 'p' : 'm'}${item.uid}" data-zone="${zone}" data-realm="eter" style="${style}">
+    <div class="shine"></div>${zone === 'shop' ? '<i class="ped"></i>' : ''}${cost}<div class="sig">${ICON.sigil()}</div><div class="nm">${esc(sp.name)}</div></div>`;
 }
 const etherIcons = cost => Object.entries(cost).map(([r, n]) => `${n}<span style="display:inline-block;width:12px;height:12px">${rIcon(r)}</span>`).join(' ') || 'grátis';
 
@@ -142,11 +145,13 @@ function render() {
   const hero = HEROES.find(h => h.id === p.hero);
   const canHero = !p.heroUsed && hero.kind === 'ativo' && p.gold >= hero.cost;
   const viraCard = CARDS.find(c => c.tribe === G.vira.tribe && c.realm === G.vira.realm);
+  const ph = evaluatePoker(p.board);
+  const low = UI.timerOn && UI.timer <= 10;
+  const pos = [...G.players].sort((a, b) => (b.alive - a.alive) || (b.hp - a.hp)).indexOf(p) + 1;
   const shopSlots = SHOP_SLOTS_BY_TIER[p.tier];
   if (UI.targeting && !p.hand.some(x => x.uid === UI.targeting)) UI.targeting = null;
   const income = Math.min(CONFIG.maxGold, CONFIG.startGold + G.round - 1);
-  const circ = 2 * Math.PI * 20;
-  const frac = UI.timerMax ? UI.timer / UI.timerMax : 1;
+  const frac = UI.timerMax && UI.timerOn ? UI.timer / UI.timerMax : 1;
   const owned = {};
   [...p.board, ...p.hand].forEach(m => { if (!isSpell(m) && !m.golden) owned[m.id] = (owned[m.id] || 0) + 1; });
   const trioOf = m => (!m.golden && owned[m.id] === 2 ? { trio: '2/3' } : {});
@@ -154,26 +159,24 @@ function render() {
   hideInspector();
 
   app.innerHTML = `
-  <div class="game">
+  <div class="game ${UI.grim ? 'livro-aberto' : ''}">
     <header class="hud">
       <img class="logo" src="assets/ui/logo.svg" alt="Elementarios"><img class="logo-e" src="assets/ui/monograma.webp" alt="Elementarios">
       <div class="res">
-        <div class="round-plate"><small>RODADA</small><b>${G.round}</b></div>
+        <div class="round-plate"><small>Rodada</small><b>${G.round}</b><span class="tv">· Taverna ${p.tier}</span></div>
         <div class="gem hp" id="hud-hp" title="Vida do Feiticeiro">${ICON.heart()}${p.hp}</div>
         <div class="gem gold" id="hud-gold" title="Ouro desta rodada">${ICON.coin()}${p.gold}<small>/ ${income}</small></div>
         <div class="gem gold" id="hud-treasury" title="Tesouro: o ouro que sobra rende +1 a cada 3 (máx +3), dobrado com Goblin no tabuleiro">${ICON.vault()}${p.treasury}${p.lastInterest ? `<small>+${p.lastInterest} juros</small>` : ''}</div>
         ${REALM_ORDER.map(r => `<div class="gem eth" id="hud-ether-${r}" title="Éter de ${REALMS[r].name}" style="color:${realmVar(r)}">${rIcon(r)}<span style="color:var(--ink)">${p.ether[r]}</span></div>`).join('')}
       </div>
       <div class="hud-right">
-        <button class="btn icon ${UI.grim ? 'on' : ''}" data-act="grim" title="Grimório (G)">${ICON.grim()}</button>
-        <button class="btn icon" data-act="sound" title="Som">${ICON.sound(!SFX.muted)}</button>
-        <button class="btn icon" data-act="timer" title="Pausar o tempo">${ICON.pause(UI.timerOn)}</button>
-        <div class="timer ${UI.timer <= 10 && UI.timerOn ? 'low' : ''}"><svg viewBox="0 0 46 46"><circle class="bg" cx="23" cy="23" r="20"/><circle class="fg" cx="23" cy="23" r="20" stroke-dasharray="${circ}" stroke-dashoffset="${circ * (1 - frac)}"/></svg><span>${UI.timerOn ? UI.timer : '∞'}</span></div>
-        <button class="btn cast" data-act="end">Lutar<kbd>E</kbd></button>
+        <span class="sys"><button class="btn icon" data-act="sound" title="${SFX.muted ? 'Ligar o som' : 'Desligar o som'}">${ICON.sound(!SFX.muted)}</button>
+        <button class="btn icon" data-act="timer" title="${UI.timerOn ? 'Pausar o tempo' : 'Voltar a contar o tempo'}">${ICON.pause(UI.timerOn)}</button></span>
+        <button class="lutar ${low ? 'low' : ''}" data-act="end" title="Lutar (E)" style="--tf:${frac}"><i class="fuse"></i>${ICON.swords()}<b>Lutar</b><em class="tnum">${UI.timerOn ? UI.timer : '∞'}</em></button>
       </div>
     </header>
     <div class="main ${UI.grim ? '' : 'nogrim'}">
-      <aside class="table ${UI.mesaOpen ? 'open' : ''}"><div class="tbl" data-act="mesa" title="${UI.mesaOpen ? 'Recolher a Mesa' : 'Ver a Mesa'}">${opponentsHTML()}</div>
+      <aside class="table ${UI.mesaOpen ? 'open' : ''}"><button class="mesa-tab" data-act="mesa" title="Ver os adversários"><span><small>Mesa</small><b>${pos}º lugar</b></span></button><div class="tbl" data-act="mesa" title="Recolher">${opponentsHTML()}</div>
         <div class="relic-dock ${hero.kind === 'ativo' ? (canHero ? 'ready' : 'spent') : ''}" style="--rc:${realmVar(hero.realm)}" ${hero.kind === 'ativo' ? 'data-act="hero"' : ''} title="${esc(hero.relicName)}: ${esc(hero.text)}">
           <div class="relic r-${hero.relic}" id="relic">${RELIC[hero.relic](p.terraPlayed % 3)}</div>
           <div class="relic-t"><b>${esc(hero.relicName)}</b>${hero.kind === 'ativo' ? (p.heroUsed ? 'usada nesta rodada' : 'clique para usar · ' + hero.cost + ' ouro') : hero.kind === 'carregável' ? (p.terraPlayed % 3) + '/3 cargas' : 'efeito passivo'}</div>
@@ -196,9 +199,9 @@ function render() {
         <div class="counter-head">
           <div class="label" style="flex:1">Taverna · Nível ${p.tier}</div>
           <div class="tiers" title="Nível da Taverna">${[1, 2, 3, 4, 5, 6, 7].map(t => `<i class="${t <= p.tier ? 'on' : ''}"></i>`).join('')}</div>
-          <button class="btn sm" data-act="reroll">${ICON.reroll().replace('<svg', '<svg width="13" height="13" style="vertical-align:-2px;margin-right:5px"')}Renovar · ${p.freeRerolls ? 'grátis' : CONFIG.rerollCost}<kbd>R</kbd></button>
-          <button class="btn sm ice ${shopFrozen ? 'on' : ''}" data-act="freeze" title="Congela a Taverna inteira para a próxima rodada (grátis). Renovar descongela.">${ICON.snow().replace('<svg', '<svg width="13" height="13" style="vertical-align:-2px;margin-right:5px"')}${shopFrozen ? 'Congelada' : 'Congelar'}<kbd>F</kbd></button>
-          <button class="btn sm gold" id="btn-up" data-act="upgrade" ${p.tier >= 7 ? 'disabled' : ''}>${ICON.up().replace('<svg', '<svg width="13" height="13" style="vertical-align:-2px;margin-right:5px"')}Nível ${Math.min(7, p.tier + 1)} · ${p.upgradeCost}<kbd>U</kbd></button>
+          <button class="disco d-up ${p.tier >= 7 ? '' : p.gold >= p.upgradeCost ? 'pode' : 'falta'}" id="btn-up" data-act="upgrade" ${p.tier >= 7 ? 'disabled' : ''}><span class="disc">${ICON.up()}</span><span class="tx" data-s="${p.tier >= 7 ? 'Máximo' : `Nível ${p.tier + 1}`}">${p.tier >= 7 ? 'Taverna no máximo' : `Subir a Taverna para o nível ${p.tier + 1}`}<kbd>U</kbd></span>${p.tier >= 7 ? '' : `<em class="price">${ICON.coin()}${p.upgradeCost}</em>`}</button>
+          <button class="disco d-roll ${p.freeRerolls || p.gold >= CONFIG.rerollCost ? '' : 'falta'}" data-act="reroll" style="--rc:${realmVar(G.vira.realm)}"><span class="disc">${ICON.reroll()}</span><span class="tx" data-s="Renovar">Renovar as cartas da mesa<kbd>R</kbd></span><em class="price">${p.freeRerolls ? 'grátis' : ICON.coin() + CONFIG.rerollCost}</em></button>
+          <button class="disco d-ice ${shopFrozen ? 'on' : ''}" data-act="freeze"><span class="disc">${ICON.snow()}</span><span class="tx" data-s="${shopFrozen ? 'Descongelar' : 'Congelar'}">${shopFrozen ? 'Descongelar a Taverna' : 'Congelar a Taverna para a próxima rodada (grátis)'}<kbd>F</kbd></span></button>
         </div>
         <div class="counter ${shopFrozen ? 'frozen' : ''}">
           <div class="shoprow">${p.shop.map(s => shopCard(p, s, owned)).join('')}${'<div class="slot-empty"></div>'.repeat(Math.max(0, shopSlots - p.shop.length))}</div>
@@ -207,17 +210,23 @@ function render() {
 
         ${UI.targeting ? `<div class="target-hint">Escolha um lacaio para <b>${esc(SPELL_BY_ID[p.hand.find(x => x.uid === UI.targeting).spell].name)}</b><button class="btn sm" data-act="cancel">Cancelar · Esc</button></div>` : ''}
 
-        <div class="label c">Arena · ${p.board.length}/${CONFIG.boardSize} · <span class="pokerbadge" data-act="tab" data-tab="comb" title="Combinação da arena">${evaluatePoker(p.board).hand.name}</span></div>
-        <div class="arena" data-drop="board">${p.board.length ? (() => { const inHand = new Set(evaluatePoker(p.board).cards.map(x => x.uid)); return p.board.map(m => minionCard(m, 'board', UI.targeting ? { cls: 'targetable', act: 'target' } : { cls: inHand.has(m.uid) ? 'inpoker' : '', ...trioOf(m) })); })().join('') : '<span class="hint">Arraste cartas da mão para a arena</span>'}</div>
+        <div class="label c">Arena · ${p.board.length}/${CONFIG.boardSize} · <span class="pokerbadge" data-act="tab" data-tab="comb" title="Combinação da arena"> ${ph.hand.name}</span></div>
+        <div class="pavio ${low ? 'low' : ''}" style="--pv:${UI.timer / 10}"><i></i></div>
+        <div class="arena" data-drop="board">${p.board.length ? (() => { const inHand = new Set(ph.cards.map(x => x.uid)); return p.board.map(m => minionCard(m, 'board', UI.targeting ? { cls: 'targetable', act: 'target' } : { cls: inHand.has(m.uid) ? 'inpoker' : '', ...trioOf(m) })); })().join('') : (p.hand.some(m => !isSpell(m)) ? '<span class="hint">Arraste uma carta da mão para a mesa</span>' : '')}</div>
 
         <div class="handwrap">
           <div class="portal sell" data-drop="sell">${ICON.sell()}Vender<br>ouro</div>
-          <div class="hand" data-drop="hand">${p.hand.map(m => (isSpell(m) ? spellCard(p, m, 'hand') : minionCard(m, 'hand', { act: 'play', ...trioOf(m) }))).join('')}</div>
+          <div class="hand" data-drop="hand">${p.hand.map((m, i) => (isSpell(m) ? spellCard(p, m, 'hand', fan(i, p.hand.length)) : minionCard(m, 'hand', { act: 'play', style: fan(i, p.hand.length), ...trioOf(m) }))).join('')}</div>
           <div class="portal burn" data-drop="burn">${ICON.burn()}Queimar<br>Éter</div>
         </div>
       </section>
-      <aside class="rcol"><div class="comphud">${compHudHTML()}</div></aside>
-      ${UI.grim ? `<aside class="grim pane ${UI.grimAnim ? 'anim' : ''}"><button class="grim-x" data-act="grim" title="Fechar">✕</button>${trackerHTML()}</aside>` : `<button class="grim-tab" data-act="grim" title="Abrir o Grimório (G)">${ICON.grim()}<span>Grimório</span></button>`}
+      <nav class="marcas" aria-label="Grimório">
+        <button class="marca ${UI.grim && UI.tab === 'build' ? 'on' : ''}" data-act="marca" data-tab="build" title="Vira: ${TRIBES[G.vira.tribe].name} de ${REALMS[G.vira.realm].name}. Manilha da rodada: ${TRIBES[G.manilha].name}"><span class="mini" style="--rc:${realmVar(G.vira.realm)};background-image:url('${viraCard.art}')"></span><span class="t"><small>Manilha</small><b><em>${rankLabel(G.manilha)}</em> ${TRIBES[G.manilha].name}</b></span></button>
+        <button class="marca ${UI.grim && UI.tab === 'comb' ? 'on' : ''}" data-act="marca" data-tab="comb" title="Combinações">${ICON.combo()}<span class="t"><small>Combinação</small><b>${ph.hand.name}</b></span></button>
+        <button class="marca ${UI.grim && UI.tab === 'lacaios' ? 'on' : ''}" data-act="marca" data-tab="lacaios" title="Lacaios e chances">${ICON.grim()}<span class="t"><b>Lacaios</b></span></button>
+        <button class="marca ${UI.grim && UI.tab === 'acoes' ? 'on' : ''}" data-act="marca" data-tab="acoes" title="Tesouro, ações e Livro da Partida">${ICON.book()}<span class="t"><b>Partida</b></span></button>
+      </nav>
+      ${UI.grim ? `<aside class="grim ${UI.grimAnim ? 'anim' : ''}"><button class="grim-x" data-act="grim" title="Fechar (G)">✕</button>${trackerHTML()}</aside>` : `<button class="grim-tab" data-act="grim" title="Abrir o Grimório (G)">${ICON.grim()}<span>Grimório</span></button>`}
     </div>
   </div>`;
 }
@@ -274,11 +283,11 @@ function compHudHTML() {
 
 // ───────────────────────────── Grimório: Combinações · Lacaios · Ações
 function trackerHTML() {
-  const tabs = [['comb', 'Combinações'], ['lacaios', 'Lacaios'], ['acoes', 'Ações']];
-  const views = { comb: combHTML, lacaios: lacaiosHTML, acoes: actionsHTML };
-  if (!views[UI.tab]) UI.tab = 'comb';
+  const tabs = [['build', 'Sua build'], ['comb', 'Combinações'], ['lacaios', 'Lacaios'], ['acoes', 'Partida']];
+  const views = { build: () => `<div class="comphud">${compHudHTML()}</div>`, comb: combHTML, lacaios: lacaiosHTML, acoes: actionsHTML };
+  if (!views[UI.tab]) UI.tab = 'build';
   return `<div class="tabs">${tabs.map(([k, n]) => `<button class="${UI.tab === k ? 'on' : ''}" data-act="tab" data-tab="${k}">${n}</button>`).join('')}</div>
-    <div class="tpanel">${views[UI.tab]()}</div>`;
+    <div class="tpanel"><b class="grim-tit">${tabs.find(([k]) => k === UI.tab)[1]}</b>${views[UI.tab]()}</div>`;
 }
 
 // carta do Ciclo (consulta do baralho físico) + a ordem dos naipes desta rodada
@@ -415,6 +424,7 @@ function worthChart(w, h) {
 // ───────────────────────────── fluxo
 function menu() {
   UI.phase = 'menu';
+  document.body.classList.remove('camera');
   document.body.classList.add('menu');
   delete document.body.dataset.mesa;
   app.innerHTML = `<div class="splash"><div>
@@ -440,6 +450,7 @@ function nextRound() {
   startRound();
   for (const b of alivePlayers()) if (!b.isHuman) botTurn(b);
   UI.phase = 'recruit';
+  document.body.classList.remove('camera');
   UI.targeting = null;
   UI.timerMax = Math.min(CONFIG.timerMax, CONFIG.timerBase + CONFIG.timerPerRound * (G.round - 1));
   startTimer(UI.timerMax);
@@ -456,12 +467,13 @@ function startTimer(s) {
   UI.interval = setInterval(() => {
     if (!UI.timerOn || UI.phase !== 'recruit' || !$('#modal').hidden) return;
     UI.timer--;
-    const el = document.querySelector('.timer');
+    const el = document.querySelector('.lutar');
     if (el) {
-      el.querySelector('span').textContent = UI.timer;
-      const circ = 2 * Math.PI * 20;
-      el.querySelector('.fg').setAttribute('stroke-dashoffset', circ * (1 - UI.timer / UI.timerMax));
+      el.querySelector('.tnum').textContent = UI.timer;
+      el.style.setProperty('--tf', UI.timer / UI.timerMax);
       el.classList.toggle('low', UI.timer <= 10);
+      const pv = $('.pavio');
+      if (pv) { pv.classList.toggle('low', UI.timer <= 10); pv.style.setProperty('--pv', Math.max(0, UI.timer - 1) / 10); }
     }
     if (UI.timer <= 5 && UI.timer > 0) SFX.tick();
     if (UI.timer <= 0) endHumanTurn();
@@ -473,6 +485,8 @@ function endHumanTurn() {
   clearInterval(UI.interval);
   UI.phase = 'combat';
   closeModal();
+  document.body.classList.add('camera');
+  FX.leave('.counter .card, .counter-head, .marcas, .grim, .mesa-tab');
   const p = G.human;
   if (p.gold > 0) { const g = $('#hud-gold'); if (g) FX.flyTo(g.getBoundingClientRect(), '#hud-treasury', { count: Math.min(6, p.gold), kind: 'coin' }); }
   for (const pl of alivePlayers()) endTurn(pl);
@@ -599,7 +613,8 @@ function playReplay(rep, onDone, fromLivro = false) {
     if (i < rep.frames.length - 1) { i++; if (i === rep.frames.length - 1) done = true; draw(true); t = setTimeout(step, delayFor(rep.frames[i]) + FX.takePending()); }
     else if (!fromLivro) t = setTimeout(() => { if (document.body.contains(el) && !paused) close(); }, 3000);
   }
-  function close() { clearTimeout(t); el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250 }).onfinish = () => { el.remove(); document.body.classList.remove('in-combat'); onDone && onDone(); }; }
+  function close() { clearTimeout(t); el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250 }).onfinish = () => { el.remove(); document.body.classList.remove('in-combat'); if (fromLivro) document.body.classList.remove('camera'); onDone && onDone(); }; }
+  if (fromLivro) document.body.classList.add('camera');
   el.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     SFX.click();
@@ -678,6 +693,7 @@ function doAction(fn, failMsg, fx = {}) {
   render();
   FX.transition(before, fx);
   if (fx.sound) SFX[fx.sound]();
+  if (fx.kind === 'buy') Scene.hand('grab'); else if (fx.kind === 'play') Scene.hand('push');
   queueEvo();
   return r;
 }
@@ -699,6 +715,11 @@ function queueEvo() {
     setTimeout(() => showDiscover(opts), 1500);
   }, 480);
 }
+function doReroll() {
+  if (!doAction(() => ACTIONS.reroll(G.human), 'Ouro insuficiente para renovar', { kind: 'reroll', sound: 'reroll' })) return;
+  FX.flip('.d-roll .disc svg'); Scene.hand('sweep');
+}
+function toggleGrim() { UI.grim = !UI.grim; UI.grimAnim = UI.grim; SFX.page(); render(); UI.grimAnim = false; }
 const keyRect = key => { const e = document.querySelector(`[data-key="${key}"]`); return e ? e.getBoundingClientRect() : null; };
 
 document.addEventListener('click', e => {
@@ -709,7 +730,14 @@ document.addEventListener('click', e => {
   const uid = +el.dataset.uid;
   e.stopPropagation();
   switch (act) {
-    case 'hero-pick': SFX.unlock(); SFX.upgrade(); return beginGame(el.dataset.id);
+    case 'hero-pick': {
+      const sp = el.closest('.splash');
+      if (sp.classList.contains('escolheu')) return;
+      SFX.unlock(); SFX.upgrade();
+      sp.classList.add('escolheu'); el.classList.add('chosen');
+      setTimeout(() => Scene.gate(() => beginGame(el.dataset.id)), 480);
+      return;
+    }
     case 'again': closeModal(); return menu();
     case 'livro': SFX.click(); return livro();
     case 'livro-tab': SFX.click(); return livro(el.dataset.tab);
@@ -723,7 +751,8 @@ document.addEventListener('click', e => {
     case 'end': SFX.click(); return endHumanTurn();
     case 'timer': UI.timerOn = !UI.timerOn; SFX.click(); return render();
     case 'mesa': UI.mesaOpen = !UI.mesaOpen; SFX.click(); return render();
-    case 'grim': UI.grim = !UI.grim; UI.grimAnim = UI.grim; SFX.click(); render(); UI.grimAnim = false; return;
+    case 'grim': return toggleGrim();
+    case 'marca': return UI.grim && UI.tab !== el.dataset.tab ? (UI.tab = el.dataset.tab, SFX.page(), render()) : (UI.tab = el.dataset.tab, toggleGrim());
     case 'ctier': UI.compTier = +el.dataset.t; SFX.click(); return render();
     case 'tab': UI.tab = el.dataset.tab; SFX.click(); return render();
     case 'ftier': UI.fTier = el.dataset.val; return render();
@@ -731,10 +760,10 @@ document.addEventListener('click', e => {
     case 'ftribe': UI.fTribe = el.dataset.val || null; return render();
     case 'fwish': UI.onlyWish = !UI.onlyWish; return render();
     case 'wish': { const id = el.dataset.id; p.wishlist.has(id) ? p.wishlist.delete(id) : p.wishlist.add(id); SFX.pin(); return render(); }
-    case 'reroll': return doAction(() => ACTIONS.reroll(p), 'Ouro insuficiente para renovar', { kind: 'reroll', sound: 'reroll' });
+    case 'reroll': return doReroll();
     case 'upgrade': {
       const r = doAction(() => ACTIONS.upgrade(p), 'Ouro insuficiente para subir', { sound: 'upgrade' });
-      if (r) { const t = $('#btn-up'); if (t) FX.burst(t, '#43f0d0', true); FX.floatText(innerWidth / 2, innerHeight * 0.4, `Taverna ${p.tier}`, 'big'); }
+      if (r) { const t = $('#btn-up'); if (t) FX.burst(t, '#43f0d0', true); FX.flip('.d-up .disc'); Scene.hand('slam'); FX.quake(5); FX.floatText(innerWidth / 2, innerHeight * 0.4, `Taverna ${p.tier}`, 'big'); }
       return;
     }
     case 'hero': {
@@ -763,7 +792,8 @@ document.addEventListener('click', e => {
     }
     case 'freeze': {
       const r = doAction(() => ACTIONS.freeze(p), 'Nada para congelar', { sound: 'pin' });
-      if (r === 'on') { const c = $('.counter'); if (c) FX.burst(c, '#bfe9ff'); toast('Taverna congelada: estas cartas ficam para a próxima rodada'); }
+      FX.flip('.d-ice .disc');
+      if (r === 'on') { document.querySelectorAll('.counter .card').forEach((c, i) => setTimeout(() => FX.burst(c, '#bfe9ff'), i * 60)); Scene.hand('slam'); toast('Taverna congelada: estas cartas ficam para a próxima rodada'); }
       return;
     }
     case 'freezecard': {
@@ -822,10 +852,10 @@ document.addEventListener('keydown', e => {
   if (UI.phase !== 'recruit' || !$('#modal').hidden) return;
   const p = G.human;
   const k = e.key.toLowerCase();
-  if (k === 'r') doAction(() => ACTIONS.reroll(p), 'Ouro insuficiente para renovar', { kind: 'reroll', sound: 'reroll' });
+  if (k === 'r') doReroll();
   else if (k === 'u') { const b = $('#btn-up'); if (b) b.click(); }
   else if (k === 'e') endHumanTurn();
-  else if (k === 'g') { UI.grim = !UI.grim; UI.grimAnim = UI.grim; render(); UI.grimAnim = false; }
+  else if (k === 'g') toggleGrim();
   else if (k === 'f') { const b = document.querySelector('[data-act="freeze"]'); if (b) b.click(); }
   else if (e.key === 'Escape' && UI.targeting) { UI.targeting = null; render(); }
 });
@@ -837,13 +867,30 @@ const rectOf = sel => { const e = document.querySelector(sel); return e ? e.getB
 const inside = (r, x, y) => r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
 
 function dragZone(x, y, src) {
-  const counter = rectOf('.counter'), arena = rectOf('.arena'), hand = rectOf('.hand');
-  if (counter && y < counter.top - 4) return 'burn';
-  if (inside(counter, x, y)) return src === 'shop' || src === 'spellshop' ? null : 'sell';
-  if (inside(arena, x, y)) return 'board';
-  if (inside(hand, x, y)) return 'hand';
-  if (counter && y > counter.bottom) return arena && y < arena.bottom ? 'board' : 'hand';
-  return null;
+  const counter = rectOf('.counter'), arena = rectOf('.arena');
+  if (!counter || !arena) return null;
+  if (y < counter.top - 4) return 'burn';
+  if (y <= counter.bottom) return src === 'shop' || src === 'spellshop' ? null : 'sell';
+  return y <= arena.bottom ? 'board' : 'hand';
+}
+// a carta na mão inclina conforme a velocidade do gesto
+function dragPose(st) {
+  st.ghost.style.transform = `translate(${st.x - st.dx}px, ${st.y - st.dy}px) perspective(620px) rotateX(${st.rx}deg) rotateY(${st.ry}deg) rotate(${st.ry / 5}deg) scale(1.12)`;
+}
+function dragLoop() {
+  const st = PD.st;
+  if (!st || !st.on) return;
+  st.rx += (st.trx - st.rx) * 0.22; st.ry += (st.try - st.ry) * 0.22;
+  st.trx *= 0.84; st.try *= 0.84;
+  dragPose(st);
+  requestAnimationFrame(dragLoop);
+}
+// abre espaço na fileira onde a carta vai cair
+function openGap(st, idx) {
+  if (st.gap === idx) return;
+  st.gap = idx;
+  const w = st.slots.length ? st.slots[0].w * 0.58 : 0;
+  st.slots.forEach((s, i) => { s.el.style.translate = idx === null || s.el === st.card ? '' : `${i < idx ? -w : w}px 0`; });
 }
 const ZONE_TEXT = {
   shop: { board: 'Comprar e jogar', hand: 'Comprar', burn: 'Queimar · 1 ouro → Éter' },
@@ -853,12 +900,9 @@ const ZONE_TEXT = {
   spell: { board: 'Conjurar', burn: 'Queimar → Éter' },
 };
 
-function boardIndexAt(x) {
-  const p = G.human;
-  const cards = [...document.querySelectorAll('.arena .card[data-zone="board"]')];
-  let idx = p.board.length;
-  for (let i = 0; i < cards.length; i++) { const r = cards[i].getBoundingClientRect(); if (x < r.left + r.width / 2) { idx = i; break; } }
-  return idx;
+function boardIndexAt(st, x) {
+  const i = st.slots.findIndex(s => x < s.cx);
+  return i < 0 ? st.slots.length : i;
 }
 
 document.addEventListener('pointerdown', e => {
@@ -886,6 +930,11 @@ document.addEventListener('pointermove', e => {
     g.style.width = r.width + 'px'; g.style.height = r.height + 'px';
     document.body.appendChild(g);
     st.ghost = g;
+    g.style.setProperty('--cw', r.width / (st.card.matches(':hover') && st.src === 'hand' ? 1.14 : 1) + 'px');
+    st.rx = st.ry = st.trx = st.try = 0; st.lx = e.clientX; st.ly = e.clientY;
+    st.slots = [...document.querySelectorAll('.arena .card[data-zone="board"]')].map(el => { const q = el.getBoundingClientRect(); return { el, cx: q.left + q.width / 2, w: q.width }; });
+    st.gap = null;
+    requestAnimationFrame(dragLoop);
     st.card.classList.add('pd-src');
     document.body.classList.add('pdrag', 'pd-' + st.src);
     $('#tip').hidden = true;
@@ -895,11 +944,15 @@ document.addEventListener('pointermove', e => {
     SFX.click();
   }
   const x = e.clientX, y = e.clientY;
-  st.ghost.style.transform = `translate(${x - st.dx}px, ${y - st.dy}px) rotate(${Math.max(-12, Math.min(12, (x - st.x0) / 25))}deg) scale(1.08)`;
+  const lim = v => Math.max(-38, Math.min(38, v));
+  st.try = lim(st.try + (x - st.lx) * 1.5); st.trx = lim(st.trx - (y - st.ly) * 1.5);
+  st.lx = st.x = x; st.ly = st.y = y;
+  dragPose(st);
   const z = dragZone(x, y, st.src);
   const label = (ZONE_TEXT[st.src] || {})[z];
   st.zone = label === undefined ? null : z;
   document.body.dataset.pdz = st.zone || '';
+  openGap(st, st.zone === 'board' && ['shop', 'hand', 'board'].includes(st.src) ? boardIndexAt(st, x) : null);
   st.ghost.dataset.hint = label || '';
   st.ghost.classList.toggle('has-hint', !!label);
   // feitiço: realça o alvo
@@ -913,7 +966,9 @@ function endDrag(e) {
   if (!st || (e && e.pointerId !== st.id)) return;
   PD.st = null;
   if (!st.on) return;
+  UI.insMute = Date.now() + 1100;
   PD.justDragged = true; setTimeout(() => { PD.justDragged = false; }, 50);
+  openGap(st, null);
   st.ghost.remove();
   st.card.classList.remove('pd-src');
   document.body.classList.remove('pdrag', 'pd-' + st.src);
@@ -930,7 +985,7 @@ document.addEventListener('click', e => { if (PD.justDragged) { e.stopPropagatio
 function dropCard(st, zone, x) {
   const p = G.human, uid = st.uid;
   if (!zone) return;
-  const idx = boardIndexAt(x);
+  const idx = boardIndexAt(st, x);
   if (st.src === 'shop') {
     if (zone === 'burn') return doAction(() => ACTIONS.burnShop(p, uid), 'Queimar da loja custa 1 ouro', { kind: 'burn', sound: 'burn' });
     const fromRect = keyRect('s' + uid);
@@ -1037,7 +1092,7 @@ function showInspector(el) {
   if (!html) return hideInspector();
   // o livro abre na metade da tela oposta à carta, sem cobrir a loja nem a carta
   const r = el.getBoundingClientRect();
-  const bw = Math.round(Math.min(innerWidth / 2 - 20, 1000, (innerHeight - 24) * 1.5));
+  const bw = Math.round(Math.min(innerWidth / 2 - 20, Math.max(660, innerWidth * 0.42), 900, (innerHeight - 24) * 1.5));
   const bh = bw / 1.5;
   ins.style.setProperty('--bw', bw + 'px');
   ins.style.left = (r.left + r.width / 2 < innerWidth / 2 ? innerWidth - bw - 10 : 10) + 'px';
@@ -1054,13 +1109,13 @@ function fitLine(bar) {
 function hideInspector() { clearTimeout(UI.insT); UI.insEl = null; const ins = $('#inspect'); if (ins) ins.hidden = true; }
 document.addEventListener('mouseover', e => {
   $('#tip').hidden = true;
-  if (PD.st) return hideInspector(); // segurando ou arrastando: sem visor
+  if (PD.st || Date.now() < (UI.insMute || 0)) return hideInspector(); // segurando, arrastando ou acabou de soltar: sem visor
   const el = e.target.closest('.card[data-card], .card[data-spell], .card[data-mago], .c-card[data-card]');
   if (!el || !el.closest('#app, .combat-view, #modal')) return hideInspector();
   if (UI.insEl === el) return;
   clearTimeout(UI.insT);
   UI.insEl = el;
-  UI.insT = setTimeout(() => { if (UI.insEl === el && !PD.st && document.body.contains(el)) showInspector(el); }, 130);
+  UI.insT = setTimeout(() => { if (UI.insEl === el && !PD.st && document.body.contains(el)) showInspector(el); }, 320);
 });
 
 $('#modal').addEventListener('click', e => {
