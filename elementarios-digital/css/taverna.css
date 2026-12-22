@@ -90,7 +90,14 @@
   background: url('../assets/ui/taverna.webp') center / 100% 100% no-repeat; transition: opacity .8s ease, transform .75s cubic-bezier(.3,.7,.2,1), filter .6s; }
 #mesa .cena { left: var(--ox); top: var(--oy); }
 body:not(.menu) #mesa .cena { opacity: 1; }
-body.camera #mesa .cena { transform: scale(1.42) translateY(-4%); filter: brightness(.8) saturate(.95); }
+body.camera #mesa .cena { transform: scale(1.07) translateY(-.6%); }
+/* campo de batalha: o mapa do reino cresce a partir do centro da mesa */
+#mesa .campo { position: absolute; inset: 0; background: center / 100% 100% no-repeat; clip-path: circle(0% at 51.2% 59%); transition: clip-path 1.05s cubic-bezier(.55,.05,.35,1); }
+body.camera #mesa .campo.vez { clip-path: circle(88% at 51.2% 59%); }
+#mesa .anel { position: absolute; inset: auto; left: 51.2%; top: 59%; width: 170%; aspect-ratio: 1; border-radius: 50%; opacity: 0; transform: translate(-50%,-50%) scale(.02); animation: none; transition: none; pointer-events: none;
+  background: radial-gradient(circle closest-side, transparent 84%, color-mix(in srgb, var(--reino) 60%, transparent) 91%, #fff 95%, var(--reino) 96.5%, transparent 100%); }
+body { --reino: var(--teal); }
+body[data-campo="fogo"] { --reino: var(--fogo); } body[data-campo="agua"] { --reino: var(--agua); } body[data-campo="ar"] { --reino: var(--ar); } body[data-campo="terra"] { --reino: var(--terra); }
 #mesa .luz { position: absolute; inset: auto; width: 11%; aspect-ratio: 1; margin: -5.5% 0 0 -5.5%; border-radius: 50%; opacity: .5; mix-blend-mode: screen; transition: none;
   background: radial-gradient(circle, rgba(255,190,96,.55), rgba(255,140,40,.18) 38%, transparent 68%); animation: vela 2.6s ease-in-out infinite; }
 @keyframes vela { 0%, 100% { opacity: .38; transform: scale(1); } 22% { opacity: .62; transform: scale(1.06); } 41% { opacity: .45; } 63% { opacity: .7; transform: scale(1.1); } 80% { opacity: .5; } }
@@ -130,8 +137,9 @@ body.camera #mesa .cena { transform: scale(1.42) translateY(-4%); filter: bright
   .lutar::after { inset: 3px; z-index: -1; clip-path: polygon(21px 0, calc(100% - 21px) 0, 100% 50%, calc(100% - 21px) 100%, 21px 100%, 0 50%);
     background: linear-gradient(100deg, transparent 38%, rgba(190,255,244,.38) 50%, transparent 62%) -160% 0 / 240% 100% no-repeat, radial-gradient(ellipse at 50% 120%, #2fe0c2, transparent 65%), linear-gradient(180deg, #13776a, #07433b); animation: varrida 4.6s ease-in-out infinite; }
   @keyframes varrida { 0%, 55% { background-position: 170% 0, 0 0, 0 0; } 100% { background-position: -70% 0, 0 0, 0 0; } }
-  .lutar svg { width: 23px; height: 23px; flex: none; }
-  .lutar .tnum { font: 700 15px var(--display); letter-spacing: 0; min-width: 22px; text-align: right; color: #a9f5e6; }
+  .lutar svg { width: 25px; height: 25px; flex: none; transition: transform .25s cubic-bezier(.2,.9,.3,1.4); }
+  .lutar:hover svg { transform: rotate(-14deg) scale(1.2); }
+  .lutar .tnum { font: 700 15px var(--display); letter-spacing: 0; min-width: 22px; text-align: left; color: #a9f5e6; }
   .lutar .fuse { position: absolute; left: 22px; right: 22px; bottom: 4px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, #fff, var(--teal)); transform: scaleX(var(--tf, 1)); transform-origin: 0 50%; transition: transform 1s linear; opacity: .85; }
   .lutar:hover { transform: scale(1.045); filter: drop-shadow(0 0 16px rgba(67,240,208,.75)) brightness(1.18); }
   .lutar:active { transform: translateY(3px) scale(.97); filter: brightness(.72); }
@@ -223,26 +231,55 @@ body.camera #mesa .cena { transform: scale(1.42) translateY(-4%); filter: bright
   /* ── Mesa (adversários): marcador na esquerda, sempre recolhido */
   .table .tbl, .table.open .tbl { position: absolute; left: 0; top: 92px; bottom: auto; max-height: calc(100vh - 130px); width: 264px; padding: 12px 12px 12px 14px; overflow: hidden auto; border: 1.5px solid var(--ouro); border-left: 0; border-radius: 0 10px 10px 0; background: linear-gradient(180deg, rgba(30,18,9,.97), rgba(12,8,6,.97)); box-shadow: 0 24px 60px rgba(0,0,0,.7); z-index: 36; transform: translateX(-105%); visibility: hidden; transition: transform .32s cubic-bezier(.2,.9,.3,1.05), visibility .32s; }
   .table.open .tbl { transform: none; visibility: visible; }
-  .mesa-tab { position: absolute; left: 0; top: calc(var(--oy) + 296 * var(--su)); z-index: 30; }
+  .table .mesa-tab { top: calc((var(--oy) + 300 * var(--su)) / var(--hz)); z-index: 30; }
   .table.open .mesa-tab { opacity: 0; pointer-events: none; }
 
-  /* ── Grimório: marcadores na direita; o livro abre junto com eles */
-  .marcas { position: absolute; right: 0; top: calc(var(--oy) + 262 * var(--su)); z-index: 41; display: flex; flex-direction: column; align-items: flex-end; gap: 7px; transition: right .38s cubic-bezier(.2,.9,.3,1.05); }
-  .game.livro-aberto .marcas { right: 366px; }
-  .marca, .mesa-tab { display: flex; align-items: center; gap: 9px; height: 42px; padding: 0 12px 0 20px; border: 0; color: #fff3d6; text-align: left; position: relative; isolation: isolate; filter: drop-shadow(0 4px 7px rgba(0,0,0,.55)); transition: padding .18s cubic-bezier(.2,.9,.3,1.3), filter .18s; background: none; }
-  .marca::before, .marca::after, .mesa-tab::before, .mesa-tab::after { content: ''; position: absolute; inset: 0; z-index: -2; background: linear-gradient(180deg, var(--ouro-claro), var(--ouro) 40%, #6d4611); clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 11px 50%); }
-  .marca::after, .mesa-tab::after { inset: 2px 0 2px 3px; z-index: -1; background: linear-gradient(180deg, #14615a, #0a3633 60%, #07282a); }
-  .marca.on::after { background: linear-gradient(180deg, #1f9d8a, #0d5a50); }
-  .marca:hover, .mesa-tab:hover { filter: drop-shadow(0 0 13px rgba(255,200,100,.65)) brightness(1.2); padding-right: 22px; }
-  .marca:active, .mesa-tab:active { filter: brightness(.75); }
-  .marca small, .mesa-tab small { display: block; font: 600 8.5px var(--display); letter-spacing: .16em; text-transform: uppercase; color: #b9d8cf; }
-  .marca b, .mesa-tab b { display: block; font: 700 13px/1.15 var(--display); white-space: nowrap; }
-  .marca svg { width: 19px; height: 19px; flex: none; color: var(--ouro-claro); }
-  .marca .mini { width: 26px; height: 36px; flex: none; border-radius: 3px; background: center top / cover no-repeat; box-shadow: 0 0 0 1.5px var(--rc), 0 0 9px var(--rc); }
-  .marca em { font-style: normal; color: var(--ouro-claro); }
-  .game.livro-aberto .marca .t { display: none; } .game.livro-aberto .marca { padding-left: 20px; padding-right: 10px; }
-  .mesa-tab { padding: 0 20px 0 12px; } .mesa-tab::before, .mesa-tab::after { clip-path: polygon(0 0, 100% 0, calc(100% - 11px) 50%, 100% 100%, 0 100%); } .mesa-tab::after { inset: 2px 3px 2px 0; }
-  .mesa-tab:hover { padding: 0 24px 0 20px; }
+  /* a interface cresce junto com a cena em telas grandes */
+  :root { --hz: 1; }
+  .hud, .marcas, .grim, .mesa-tab, .combat-view :is(.score, .title, .pk, .ctrl) { zoom: var(--hz); }
+
+  /* ── coluna da direita: a Vira embaixo do Lutar e os botões do Grimório */
+  .marcas { position: absolute; right: 18px; top: 80px; width: 214px; z-index: 41; display: flex; flex-direction: column; align-items: stretch; gap: 11px; transition: right .38s cubic-bezier(.2,.9,.3,1.05); }
+  .vira-carta { --vw: clamp(94px, calc(122 * var(--su)), 150px); position: relative; align-self: center; width: var(--vw); padding: 0; margin-bottom: 40px; border: 0; background: none; transition: transform .2s cubic-bezier(.2,.9,.3,1.3), filter .2s; }
+  .vira-carta .vc-art { display: block; width: 100%; aspect-ratio: 1 / 1.42; border-radius: calc(var(--vw) * .07); background: center top / cover no-repeat; animation: viraluz 3.4s ease-in-out infinite;
+    box-shadow: 0 0 0 2px #1c1108, 0 0 0 5px var(--ouro), 0 0 0 6.5px #5a390d, 0 0 30px 2px var(--realm), 0 14px 26px rgba(0,0,0,.65); }
+  @keyframes viraluz { 50% { box-shadow: 0 0 0 2px #1c1108, 0 0 0 5px var(--ouro-claro), 0 0 0 6.5px #5a390d, 0 0 46px 8px var(--realm), 0 14px 26px rgba(0,0,0,.65); } }
+  .vira-carta .vc-rk { position: absolute; left: calc(var(--vw) * -.09); top: calc(var(--vw) * -.07); width: calc(var(--vw) * .42); height: calc(var(--vw) * .42); display: grid; place-items: center; isolation: isolate; font: 800 calc(var(--vw) * .29)/1 var(--display); letter-spacing: -.04em; color: #fff; text-shadow: 0 2px 3px rgba(0,0,0,.75); filter: drop-shadow(0 3px 5px rgba(0,0,0,.7)); }
+  .vc-rk::before, .vc-rk::after { content: ''; position: absolute; inset: 0; clip-path: polygon(0 16%, 16% 0, 100% 0, 100% 66%, 66% 100%, 0 100%); }
+  .vc-rk::before { z-index: -2; background: linear-gradient(150deg, #fff6da, var(--ouro) 38%, #6d4611 78%, var(--ouro-claro)); }
+  .vc-rk::after { z-index: -1; inset: 3px; background: radial-gradient(circle at 32% 25%, color-mix(in srgb, var(--realm) 92%, #fff), color-mix(in srgb, var(--realm) 62%, #000) 55%, color-mix(in srgb, var(--realm) 26%, #000)); }
+  .vc-tag { position: absolute; right: -10px; top: 9px; padding: 3px 13px 3px 14px; border-radius: 99px; border: 2px solid var(--ouro); background: linear-gradient(180deg, #2a1c07, #0f0902); color: var(--ouro-claro); font: 800 13px var(--display); letter-spacing: .16em; text-transform: uppercase; box-shadow: 0 4px 10px rgba(0,0,0,.6); }
+  .vc-nm { position: absolute; left: 50%; top: calc(100% - 22px); transform: translateX(-50%); width: 206px; padding: 7px 10px 8px; border-radius: 8px; border: 2px solid var(--ouro); background: linear-gradient(180deg, #2b1a0b, #120a05); box-shadow: 0 8px 18px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,226,160,.25); text-align: center; line-height: 1.2; }
+  .vc-nm b { display: block; font: 700 16px var(--display); color: #fff; white-space: nowrap; }
+  .vc-nm small { display: block; margin-top: 2px; font: 600 11.5px Sora; color: #d8c39a; white-space: nowrap; } .vc-nm em { font-style: normal; font-weight: 700; color: #7ff5e0; }
+  .vira-carta:hover { transform: translateY(-3px) scale(1.04); filter: brightness(1.12); } .vira-carta:active { transform: scale(.97); filter: brightness(.85); }
+
+  .marca, .mesa-tab { position: relative; display: flex; align-items: center; height: 52px; padding: 0 16px 0 62px; text-align: left; color: #fff; border: 2px solid var(--ouro); border-radius: 9px; margin-left: 10px;
+    background: linear-gradient(180deg, #1d8a7e, #0d4d47 52%, #07302d); box-shadow: 0 7px 16px rgba(0,0,0,.6), 0 0 0 2px #1c1108, inset 0 1px 0 rgba(255,250,225,.45), inset 0 -8px 14px rgba(0,0,0,.35); transition: transform .18s cubic-bezier(.2,.9,.3,1.3), filter .18s, box-shadow .18s; }
+  .marca .ic, .mesa-tab .ic { position: absolute; left: -14px; top: 50%; width: 60px; height: 60px; margin-top: -30px; border-radius: 50%; display: grid; place-items: center; color: var(--ouro-claro);
+    background: radial-gradient(circle at 38% 28%, #5b4120, #1d1207 65%); box-shadow: 0 0 0 2px #1a0e04, 0 0 0 5px var(--ouro), 0 0 0 6.5px #5a390d, 0 6px 12px rgba(0,0,0,.6), inset 0 2px 5px rgba(255,226,160,.35); transition: box-shadow .18s; }
+  .marca .ic svg, .mesa-tab .ic svg { width: 30px; height: 30px; filter: drop-shadow(0 2px 2px rgba(0,0,0,.8)); transition: transform .25s cubic-bezier(.2,.9,.3,1.4); }
+  .marca small, .mesa-tab small { display: block; font: 600 10px var(--display); letter-spacing: .12em; text-transform: uppercase; color: #ffe2a0; white-space: nowrap; }
+  .marca b, .mesa-tab b { display: block; font: 700 17px/1.15 var(--display); white-space: nowrap; text-shadow: 0 2px 3px rgba(0,0,0,.6); }
+  .marca:hover, .marca.on { transform: translateX(-7px); } .mesa-tab:hover { transform: translateX(7px); }
+  .marca:hover, .mesa-tab:hover { filter: brightness(1.16); box-shadow: 0 7px 16px rgba(0,0,0,.6), 0 0 0 2px #1c1108, 0 0 24px 2px rgba(255,200,100,.7), inset 0 1px 0 rgba(255,250,225,.6); }
+  .marca:hover .ic svg, .mesa-tab:hover .ic svg { transform: scale(1.18) rotate(-7deg); }
+  .marca:active, .mesa-tab:active { transform: scale(.97); filter: brightness(.75); transition-duration: .04s; }
+  .marca.acesa { background: linear-gradient(180deg, #35d9c0, #138a7a 52%, #0a544a); animation: acesa 2.2s ease-in-out infinite; }
+  @keyframes acesa { 50% { box-shadow: 0 7px 16px rgba(0,0,0,.6), 0 0 0 2px #1c1108, 0 0 26px 3px rgba(67,240,208,.75), inset 0 1px 0 rgba(255,250,225,.6); } }
+  .marca.so-livro { display: none; }
+  /* com o livro aberto, os botões viram abas presas nele */
+  /* a mesa desliza para a esquerda para o livro não cobrir a loja */
+  .game.livro-aberto { --des: max(0px, min(calc(454px * var(--hz) + 506 * var(--su) - 50vw), calc(50vw - 506 * var(--su) - 10px))); }
+  .game.livro-aberto :is(.counter, .arena, .counter-head, .handwrap) { left: calc(-1 * var(--des)); right: var(--des); }
+  .game.livro-aberto .mesa-tab .t { display: none; } .game.livro-aberto .mesa-tab { padding: 0 44px 0 12px; }
+  .game.livro-aberto .marcas { right: 378px; top: 98px; width: auto; gap: 20px; }
+  .game.livro-aberto .vira-carta, .game.livro-aberto .marca .t { display: none; } .game.livro-aberto .marca, .game.livro-aberto .marca.so-livro { display: block; width: 56px; height: 56px; padding: 0; border: 0; background: none; box-shadow: none; animation: none; }
+  .game.livro-aberto .marca .ic { left: 0; top: 0; margin: 0; width: 56px; height: 56px; }
+  .marca.on .ic { box-shadow: 0 0 0 2px #1a0e04, 0 0 0 5px var(--ouro-claro), 0 0 0 6.5px #7a5216, 0 0 24px 4px rgba(67,240,208,.85), inset 0 2px 5px rgba(255,226,160,.35); background: radial-gradient(circle at 38% 28%, #2bbda8, #0a403a 70%); }
+
+  .mesa-tab { position: absolute; left: -10px; margin: 0; padding: 0 64px 0 28px; border-radius: 0 9px 9px 0; }
+  .mesa-tab .ic { left: auto; right: -14px; }
 
   .grim { position: fixed; top: 74px; right: 0; bottom: 14px; width: 366px; padding: 0; overflow: visible; z-index: 40; animation: none; border: 0; border-radius: 10px 0 0 10px; background: linear-gradient(90deg, #14100c, #0b1514 9%, #081211); box-shadow: 0 0 0 2px var(--ouro), 0 0 0 6px #1c1108, 0 0 0 7.5px #8a5d1c, -24px 0 70px rgba(0,0,0,.65); transform-origin: 100% 50%; }
   .grim.anim { animation: abrirlivro .5s cubic-bezier(.2,.85,.3,1) both; }
@@ -291,7 +328,10 @@ body.camera #mesa .cena { transform: scale(1.42) translateY(-4%); filter: bright
   #maos img { display: block; width: 100%; filter: drop-shadow(0 calc(10 * var(--su)) calc(12 * var(--su)) rgba(0,0,0,.6)); animation: respirar 5.5s ease-in-out infinite; }
   #maos .me img { transform-origin: 0 100%; } #maos .md img { transform-origin: 100% 100%; animation-delay: -2.4s; }
   @keyframes respirar { 50% { transform: translateY(-1.3%) rotate(.5deg); } }
-  body.menu #maos, body.camera #maos, body.in-combat #maos { opacity: 0; transform: translateY(26%); }
+  body.menu #maos { opacity: 0; transform: translateY(26%); }
+  /* na luta os braços ficam, banhados pela luz do reino */
+  body.camera #maos img { filter: drop-shadow(0 calc(10 * var(--su)) calc(12 * var(--su)) rgba(0,0,0,.6)) drop-shadow(0 0 calc(14 * var(--su)) color-mix(in srgb, var(--reino) 75%, transparent)) saturate(1.1) brightness(1.08); animation-duration: 3.2s; }
+  body.camera::after { opacity: .45; }
 
   /* ── coisas da taverna que respondem ao clique */
   #pontos { display: block; position: fixed; inset: 0; z-index: 0; }
@@ -299,35 +339,46 @@ body.camera #mesa .cena { transform: scale(1.42) translateY(-4%); filter: bright
   #pontos b { position: absolute; border-radius: 50%; cursor: pointer; transform: translate(-50%, -50%); }
 
   /* ── combate na mesma mesa, com a câmera mais perto */
-  .combat-view { background: radial-gradient(ellipse 72% 62% at 50% 52%, rgba(6,4,2,.12), rgba(6,3,2,.66) 88%); animation: chegar .5s cubic-bezier(.2,.8,.3,1); }
+  .combat-view { background: linear-gradient(180deg, rgba(8,4,2,.62) 0, transparent 120px), linear-gradient(0deg, rgba(8,4,2,.6) 0, transparent 110px); animation: chegar .6s cubic-bezier(.2,.8,.3,1) .25s both; }
   @keyframes chegar { from { opacity: 0; transform: scale(.94); } }
   .combat-view { display: block; padding: 0; perspective: none; }
-  .combat-view .card { --cw: calc(118 * var(--su)); }
-  .combat-view .crow, .combat-view .crow.far, .combat-view .crow.near { position: absolute; left: 0; right: 0; height: calc(168 * var(--su)); min-height: 0; padding: 0; gap: calc(20 * var(--su)); justify-content: center; align-items: center; transform: none; background: none !important; border-radius: 0; }
-  .combat-view .crow.far { top: calc(var(--oy) + 306 * var(--su)); } .combat-view .crow.near { top: calc(var(--oy) + 524 * var(--su)); }
-  .combat-view .crow .card { box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 0 0 2px var(--realm), 0 calc(10 * var(--su)) calc(16 * var(--su)) rgba(0,0,0,.7); }
+  .combat-view .card { --cw: calc(108 * var(--su)); }
+  .combat-view .crow, .combat-view .crow.far, .combat-view .crow.near { position: absolute; left: 0; right: 0; height: calc(160 * var(--su)); min-height: 0; padding: 0; gap: calc(20 * var(--su)); justify-content: center; align-items: center; transform: none; background: none !important; border-radius: 0; }
+  .combat-view .crow.far { top: calc(var(--oy) + 336 * var(--su)); } .combat-view .crow.near { top: calc(var(--oy) + 553 * var(--su)); }
+  .combat-view .crow .card { box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 0 0 2px var(--realm), 0 calc(9 * var(--su)) calc(13 * var(--su)) calc(3 * var(--su)) rgba(0,0,0,.72); }
   .combat-view .crow .card.golden { box-shadow: 0 0 0 1px #000, 0 0 26px -2px rgba(160,80,255,.95), 0 calc(10 * var(--su)) calc(16 * var(--su)) rgba(0,0,0,.7); }
-  .combat-view .mid { position: absolute; left: 50%; top: calc(var(--oy) + 476 * var(--su)); height: calc(48 * var(--su)); transform: translateX(-50%); z-index: 5; pointer-events: none; }
-  .combat-view .mid::before, .combat-view .mid::after { background: linear-gradient(90deg, transparent, rgba(217,164,65,.7), transparent); }
-  .combat-view .cnote { color: #fff3d6; font-size: calc(24 * var(--su)); text-shadow: 0 2px 6px #000, 0 0 16px #000; }
-  .combat-view .mid:has(.banner.lose) { align-items: flex-start; top: calc(var(--oy) + 494 * var(--su)); } .combat-view .mid:has(.banner.win) { align-items: flex-end; top: calc(var(--oy) + 464 * var(--su)); }
+  .combat-view .mid { position: absolute; left: 50%; top: calc(var(--oy) + 502 * var(--su)); height: calc(46 * var(--su)); width: auto; transform: translateX(-50%); z-index: 5; pointer-events: none; }
+  .combat-view .mid::before, .combat-view .mid::after { display: none; }
+  .combat-view .cnote { color: #fff3d6; font-size: calc(23 * var(--su)); text-shadow: 0 2px 5px #000; }
+  .combat-view .cnote:not(:has(.banner)):not(:empty) { padding: calc(4 * var(--su)) calc(70 * var(--su)); white-space: nowrap; background: linear-gradient(90deg, transparent, rgba(12,7,4,.88) 18%, rgba(12,7,4,.88) 82%, transparent); }
+  .combat-view .mid:has(.banner.lose) { align-items: flex-start; top: calc(var(--oy) + 516 * var(--su)); } .combat-view .mid:has(.banner.win) { align-items: flex-end; top: calc(var(--oy) + 488 * var(--su)); }
+  .combat-view .banner + .note { width: fit-content; margin-inline: auto; padding: 4px 16px; border-radius: 99px; border: 1.5px solid var(--ouro); background: rgba(18,10,5,.9); color: #fff3d6; font-weight: 700; text-shadow: 0 2px 4px #000; }
   .combat-view .side-name { position: absolute; left: 50%; transform: translateX(-50%); font-size: 13px; color: var(--ouro-claro); text-shadow: 0 2px 5px #000, 0 0 12px #000; }
   .combat-view .crow.far + .mid, .combat-view .side-name { white-space: nowrap; }
-  .combat-view .side-name { top: calc(var(--oy) + 274 * var(--su)); } .combat-view .crow.near + .side-name { top: calc(var(--oy) + 704 * var(--su)); }
+  .combat-view .side-name { top: calc(var(--oy) + 300 * var(--su)); padding: 3px 18px; border-radius: 99px; border: 1.5px solid var(--ouro); background: rgba(18,10,5,.88); font-weight: 700; } .combat-view .crow.near + .side-name { top: calc(var(--oy) + 722 * var(--su)); }
   .combat-view .ctrl { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); }
-  .combat-view .title { color: var(--ouro-claro); }
+  .combat-view .title { top: 88px; display: flex; align-items: center; gap: 9px; padding: 4px 18px; border-radius: 99px; border: 1.5px solid var(--reino); background: rgba(14,8,4,.86); box-shadow: 0 0 22px -4px var(--reino); opacity: 1; white-space: nowrap; letter-spacing: .06em; }
+  .combat-view .title .sym { width: 18px; height: 18px; } .combat-view .title b { font: 700 15px var(--display); color: #fff; } .combat-view .title small { font: 600 11px Sora; color: #d8c39a; letter-spacing: 0; }
+  .score { background: linear-gradient(180deg, rgba(34,21,11,.94), rgba(12,7,4,.94)); border: 2px solid var(--ouro); box-shadow: 0 10px 28px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,226,160,.25); }
+  .combat-view .pk { top: 84px; transform: none; background: linear-gradient(180deg, rgba(34,21,11,.93), rgba(12,7,4,.93)); border: 2px solid var(--ouro); box-shadow: 0 10px 28px rgba(0,0,0,.6); }
+  .combat-view .pk-me { border-color: #43f0d0; } .combat-view .pk-foe { border-color: #ff7886; }
+  .combat-view .pk.none { opacity: .92; } .combat-view .pk small, .combat-view .pk .pk-txt { color: #e2cfa6; } .combat-view .pk.none b { color: #fff3d6 !important; }
 }
-@media (min-width: 761px) and (max-height: 640px) { .hud .logo { height: 36px; } .round-plate { top: 48px; } .marca, .mesa-tab { height: 36px; } }
+@media (min-width: 1700px) and (min-height: 820px) { :root { --hz: 1.2; } }
+@media (min-width: 2300px) and (min-height: 1150px) { :root { --hz: 1.5; } }
+@media (min-width: 761px) and (max-height: 640px) { .hud .logo { height: 36px; } .round-plate { top: 48px; } .marca { height: 46px; } .marcas { gap: 9px; } }
 @media (min-width: 761px) and (max-width: 1240px) { .hud { padding-left: 14px; gap: 8px; } .hud .logo { height: 34px; } .round-plate { left: 16px; top: 50px; } .res { gap: 5px; } .gem { padding: 4px 9px 4px 6px; font-size: 14px; } .gem.eth { padding: 4px 8px 4px 6px; font-size: 13px; } .gem small { display: none; } .lutar { min-width: 150px; height: 46px; font-size: 16px; padding: 0 22px; gap: 8px; } }
 
 @media (min-width: 761px) and (min-aspect-ratio: 19/10) { .disco .price, .d-roll .price { left: 92%; top: calc(-3 * var(--su)); } }
-@media (min-width: 761px) and (max-aspect-ratio: 3/2) { .marca .t { display: none; } .marca { padding: 0 10px 0 20px; } }
+@media (min-width: 761px) and (max-aspect-ratio: 3/2) { .marcas { width: 92px; align-items: flex-end; gap: 16px; } .vira-carta { --vw: 82px; } .vc-nm { width: 104px; left: auto; right: -4px; transform: none; padding: 4px 6px; } .vc-nm b { font-size: 11px; white-space: normal; } .vc-nm small { font-size: 9px; white-space: normal; } .vc-tag { font-size: 10px; padding: 2px 8px; } .marca .t { display: none; } .marca, .marca.acesa { width: 56px; height: 56px; padding: 0; border: 0; background: none; box-shadow: none; animation: none; } .marca .ic { left: 0; } }
 
 /* ═══════════════════════════════════════ celular ═══════════════════════════════════════ */
 @media (max-width: 760px) {
   .marcas, .mesa-tab, .pavio, .grim .grim-tit, .round-plate .tv, .lutar .fuse, .counter .ped { display: none; }
   #mesa .cena { left: 50%; top: 0; height: 100vh; width: calc(100vh * 1672 / 941); margin-left: calc(100vh * -1672 / 941 / 2); }
   body:not(.menu)::after { background: linear-gradient(180deg, rgba(6,3,2,.7), rgba(6,3,2,.42) 30%, rgba(6,3,2,.8)); }
+  body.camera::after { opacity: .35; } .combat-view { background: linear-gradient(180deg, rgba(8,4,2,.6), transparent 30%, transparent 75%, rgba(8,4,2,.7)); }
+  .combat-view .title { display: none; } .combat-view .cnote { padding: 3px 14px; border-radius: 6px; background: rgba(12,7,4,.8); }
   .lutar { display: flex; align-items: center; gap: 7px; padding: 8px 14px; border: 1px solid #b8fff1; border-radius: 4px; background: linear-gradient(180deg, #1f9d8a, #07433b); color: #fff; font: 700 12px var(--display); letter-spacing: .1em; text-transform: uppercase; }
   .lutar svg { width: 14px; height: 14px; } .lutar .tnum { font-style: normal; color: #a9f5e6; }
   .sys { display: flex; gap: 5px; }

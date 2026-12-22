@@ -56,6 +56,11 @@ const SFX = (() => {
   const S = {
     gate()    { noise({ dur: 0.42, vol: 0.12, type: 'lowpass', freq: 260, freq2: 700, attack: 0.2 }); tone({ f: 82, f2: 36, type: 'sine', dur: 0.6, vol: 0.5, delay: 0.4 }); noise({ dur: 0.25, vol: 0.3, type: 'lowpass', freq: 700, freq2: 120, delay: 0.4 }); chime([392, 587.33, 783.99], 0.1, 0.07, 1.2); },
     gateOpen(){ noise({ dur: 0.9, vol: 0.14, type: 'lowpass', freq: 220, freq2: 520, attack: 0.25 }); chime([523.25, 783.99, 1046.5, 1567.98], 0.08, 0.1, 1.6); },
+    campo(r)  { // a mesa se transforma no reino
+      tone({ f: 62, f2: 150, type: 'sine', dur: 1, vol: 0.38 });
+      const [type, a, b, notas] = { fogo: ['lowpass', 260, 1500, [196, 293.66, 392]], agua: ['bandpass', 500, 1300, [523.25, 659.25, 987.77]], ar: ['highpass', 1800, 5200, [783.99, 987.77, 1318.5]], terra: ['lowpass', 180, 620, [130.81, 196, 261.63]] }[r] || ['lowpass', 300, 900, [262]];
+      noise({ dur: 1.2, vol: 0.17, type, freq: a, freq2: b, attack: 0.35 }); chime(notas, 0.12, 0.1, 1.5);
+    },
     page()    { noise({ dur: 0.2, vol: 0.13, freq: 2600, freq2: 900, q: 0.7, attack: 0.04 }); noise({ dur: 0.08, vol: 0.1, type: 'lowpass', freq: 500, delay: 0.16 }); },
     glass(n = 0) { chime([[1046.5, 1568], [1174.7, 1760], [1318.5, 1975.5], [1568, 2349.3], [1760, 2637]][n] || [1046.5], 0.05, 0.1, 1.3); },
     glug()    { [0, 0.11, 0.21].forEach((d, i) => tone({ f: 260 + i * 70, f2: 520 + i * 90, type: 'sine', dur: 0.1, vol: 0.16, delay: d })); noise({ dur: 0.4, vol: 0.04, type: 'highpass', freq: 5000, delay: 0.2 }); },

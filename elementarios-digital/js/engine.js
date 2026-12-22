@@ -616,7 +616,7 @@ function resolveCombats() {
     [a, b].forEach(p => { if (p.ghost) return; const o = p === a ? b : a; p.lastOpp = o.id; p.lastResult = sim.winner === 'tie' ? 'empate' : (p === winner ? 'vitória' : 'derrota'); });
     const res = { a, b, sim, dmg, winner, loser, round: G.round };
     if (record) {
-      G.replays.push({ round: G.round, you: a.isHuman ? 'A' : 'B', aName: a.name, bName: b.name, frames: sim.frames,
+      G.replays.push({ round: G.round, vira: G.vira.realm, you: a.isHuman ? 'A' : 'B', aName: a.name, bName: b.name, frames: sim.frames,
         result: sim.winner === 'tie' ? 'empate' : ((winner && winner.isHuman) ? 'vitória' : 'derrota'), dmg });
       results.human = res;
     }

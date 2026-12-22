@@ -28,6 +28,8 @@ const ICON = {
   pin: () => `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M15 2l7 7-2 1-4 4 .5 5-1.5 1.5-4.5-4.5L4 22l-1-1 5.5-6.5L4 10l1.5-1.5 5 .5 4-4z"/></svg>`,
   reroll: () => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 0 0-14.5-4.5L3 9M4 13a8 8 0 0 0 14.5 4.5L21 15"/><path d="M3 4v5h5M21 20v-5h-5"/></svg>`,
   swords: () => `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 2l5 1 9.5 9.5-2 2L5 5zM22 2l-5 1-4.2 4.2 2 2L19 5zM11.2 11.8l-2-2-1.7 1.7 2 2zM5 14l1.5-1.5 5 5L10 19l-1.6-1.6-3.6 3.6-1.8-1.8 3.6-3.6zM19 14l-1.5-1.5-5 5L14 19l1.6-1.6 3.6 3.6 1.8-1.8-3.6-3.6z"/></svg>`,
+  shield: () => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l7.5 2.6V11c0 4.8-3 8.2-7.5 10-4.5-1.8-7.5-5.2-7.5-10V5.6z"/></svg>',
+  trophy: () => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.5H4c0 3 1 4.8 3.4 5M17 5.5h3c0 3-1 4.8-3.4 5M12 14v3.5M8.5 20h7M9.5 20c0-1.6 1-2.5 2.5-2.5s2.5.9 2.5 2.5"/></svg>',
   combo: () => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="6" width="9" height="13" rx="1.5" transform="rotate(-10 7.5 12.5)"/><rect x="11.5" y="5" width="9" height="13" rx="1.5" transform="rotate(10 16 11.5)"/></svg>',
   up: () => `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l7 9h-4v5H9v-5H5z"/><path d="M8 18h8l-1 4H9z" opacity=".6"/></svg>`,
   sell: () => `<svg viewBox="0 0 24 24" fill="none" stroke="#f1c35a" stroke-width="1.8"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v5c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 11v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/></svg>`,
@@ -140,7 +142,7 @@ const etherIcons = cost => Object.entries(cost).map(([r, n]) => `${n}<span style
 // ───────────────────────────── tela principal
 function render() {
   if (UI.phase !== 'recruit') return;
-  document.body.dataset.mesa = G.vira.realm;
+  Scene.prepara(G.vira.realm);
   const p = G.human;
   const hero = HEROES.find(h => h.id === p.hero);
   const canHero = !p.heroUsed && hero.kind === 'ativo' && p.gold >= hero.cost;
@@ -172,11 +174,11 @@ function render() {
       <div class="hud-right">
         <span class="sys"><button class="btn icon" data-act="sound" title="${SFX.muted ? 'Ligar o som' : 'Desligar o som'}">${ICON.sound(!SFX.muted)}</button>
         <button class="btn icon" data-act="timer" title="${UI.timerOn ? 'Pausar o tempo' : 'Voltar a contar o tempo'}">${ICON.pause(UI.timerOn)}</button></span>
-        <button class="lutar ${low ? 'low' : ''}" data-act="end" title="Lutar (E)" style="--tf:${frac}"><i class="fuse"></i>${ICON.swords()}<b>Lutar</b><em class="tnum">${UI.timerOn ? UI.timer : '∞'}</em></button>
+        <button class="lutar ${low ? 'low' : ''}" data-act="end" title="Lutar (E)" style="--tf:${frac}"><i class="fuse"></i><em class="tnum">${UI.timerOn ? UI.timer : '∞'}</em><b>Lutar</b>${ICON.swords()}</button>
       </div>
     </header>
     <div class="main ${UI.grim ? '' : 'nogrim'}">
-      <aside class="table ${UI.mesaOpen ? 'open' : ''}"><button class="mesa-tab" data-act="mesa" title="Ver os adversários"><span><small>Mesa</small><b>${pos}º lugar</b></span></button><div class="tbl" data-act="mesa" title="Recolher">${opponentsHTML()}</div>
+      <aside class="table ${UI.mesaOpen ? 'open' : ''}"><button class="mesa-tab" data-act="mesa" title="Ver os adversários"><span class="t"><small>Mesa</small><b>${pos}º lugar</b></span><span class="ic">${ICON.trophy()}</span></button><div class="tbl" data-act="mesa" title="Recolher">${opponentsHTML()}</div>
         <div class="relic-dock ${hero.kind === 'ativo' ? (canHero ? 'ready' : 'spent') : ''}" style="--rc:${realmVar(hero.realm)}" ${hero.kind === 'ativo' ? 'data-act="hero"' : ''} title="${esc(hero.relicName)}: ${esc(hero.text)}">
           <div class="relic r-${hero.relic}" id="relic">${RELIC[hero.relic](p.terraPlayed % 3)}</div>
           <div class="relic-t"><b>${esc(hero.relicName)}</b>${hero.kind === 'ativo' ? (p.heroUsed ? 'usada nesta rodada' : 'clique para usar · ' + hero.cost + ' ouro') : hero.kind === 'carregável' ? (p.terraPlayed % 3) + '/3 cargas' : 'efeito passivo'}</div>
@@ -221,10 +223,12 @@ function render() {
         </div>
       </section>
       <nav class="marcas" aria-label="Grimório">
-        <button class="marca ${UI.grim && UI.tab === 'build' ? 'on' : ''}" data-act="marca" data-tab="build" title="Vira: ${TRIBES[G.vira.tribe].name} de ${REALMS[G.vira.realm].name}. Manilha da rodada: ${TRIBES[G.manilha].name}"><span class="mini" style="--rc:${realmVar(G.vira.realm)};background-image:url('${viraCard.art}')"></span><span class="t"><small>Manilha</small><b><em>${rankLabel(G.manilha)}</em> ${TRIBES[G.manilha].name}</b></span></button>
-        <button class="marca ${UI.grim && UI.tab === 'comb' ? 'on' : ''}" data-act="marca" data-tab="comb" title="Combinações">${ICON.combo()}<span class="t"><small>Combinação</small><b>${ph.hand.name}</b></span></button>
-        <button class="marca ${UI.grim && UI.tab === 'lacaios' ? 'on' : ''}" data-act="marca" data-tab="lacaios" title="Lacaios e chances">${ICON.grim()}<span class="t"><b>Lacaios</b></span></button>
-        <button class="marca ${UI.grim && UI.tab === 'acoes' ? 'on' : ''}" data-act="marca" data-tab="acoes" title="Tesouro, ações e Livro da Partida">${ICON.book()}<span class="t"><b>Partida</b></span></button>
+        <button class="vira-carta" data-act="marca" data-tab="build" data-card="${viraCard.id}" data-realm="${G.vira.realm}" style="--realm:${realmVar(G.vira.realm)}" aria-label="Vira da rodada: ${TRIBES[G.vira.tribe].name} de ${REALMS[G.vira.realm].name}">
+          <span class="vc-art" style="background-image:url('${viraCard.art}')"></span><span class="vc-rk">${rankLabel(G.vira.tribe)}</span><span class="vc-tag">Vira</span>
+          <span class="vc-nm"><b>${TRIBES[G.vira.tribe].name} de ${REALMS[G.vira.realm].name}</b><small>Manilha: <em>${rankLabel(G.manilha)} ${TRIBES[G.manilha].name}</em></small></span>
+        </button>
+        ${[['build', ICON.shield(), 'Sua build', 'Resumo', 'so-livro'], ['comb', ICON.combo(), ph.hand.name, 'Combinação', ph.hand.rank ? 'acesa' : ''], ['lacaios', ICON.grim(), 'Lacaios', 'Chances e estoque', ''], ['acoes', ICON.book(), 'Partida', 'Ações e histórico', '']]
+          .map(([k, ic, b, sm, cls]) => `<button class="marca ${cls} ${UI.grim && UI.tab === k ? 'on' : ''}" data-act="marca" data-tab="${k}" title="${k === 'comb' ? 'Combinações' : b}"><span class="ic">${ic}</span><span class="t"><small>${sm}</small><b>${b}</b></span></button>`).join('')}
       </nav>
       ${UI.grim ? `<aside class="grim ${UI.grimAnim ? 'anim' : ''}"><button class="grim-x" data-act="grim" title="Fechar (G)">✕</button>${trackerHTML()}</aside>` : `<button class="grim-tab" data-act="grim" title="Abrir o Grimório (G)">${ICON.grim()}<span>Grimório</span></button>`}
     </div>
@@ -426,7 +430,6 @@ function menu() {
   UI.phase = 'menu';
   document.body.classList.remove('camera');
   document.body.classList.add('menu');
-  delete document.body.dataset.mesa;
   app.innerHTML = `<div class="splash"><div>
     <img class="biglogo" src="assets/ui/logo.svg" alt="Elementarios">
     <div class="tag">ARENA · PROTÓTIPO</div>
@@ -485,8 +488,8 @@ function endHumanTurn() {
   clearInterval(UI.interval);
   UI.phase = 'combat';
   closeModal();
-  document.body.classList.add('camera');
-  FX.leave('.counter .card, .counter-head, .marcas, .grim, .mesa-tab');
+  FX.leave('.counter .card, .counter-head, .marcas, .grim, .mesa-tab, .relic-dock, .hud');
+  Scene.duelo(G.vira.realm);
   const p = G.human;
   if (p.gold > 0) { const g = $('#hud-gold'); if (g) FX.flyTo(g.getBoundingClientRect(), '#hud-treasury', { count: Math.min(6, p.gold), kind: 'coin' }); }
   for (const pl of alivePlayers()) endTurn(pl);
@@ -509,6 +512,7 @@ function playReplay(rep, onDone, fromLivro = false) {
   document.body.appendChild(el);
   document.body.classList.add('in-combat');
   FX.resetVideos();
+  const campo = rep.vira || G.vira.realm;
   let i = 0, paused = false, done = false, t = null;
   const youKey = rep.you, oppKey = youKey === 'A' ? 'B' : 'A';
   const youName = youKey === 'A' ? rep.aName : rep.bName, oppName = youKey === 'A' ? rep.bName : rep.aName;
@@ -548,12 +552,12 @@ function playReplay(rep, onDone, fromLivro = false) {
       <div class="sc-side me"><span class="sc-n">${me.n}<small>cartas</small></span><span class="sc-a" title="Ataque total">${me.atk}</span><span class="sc-h" title="Vida total">${me.hp}</span></div>
       <div class="sc-mid">
         <div class="sc-bar" title="Força na mesa (ataque + vida)"><i style="width:${(share * 100).toFixed(1)}%"></i><b style="left:${(share * 100).toFixed(1)}%"></b></div>
-        <div class="sc-odds" title="Chance calculada antes da luta (300 simulações)"><span class="w">${pct(o.win)} vitória</span><span class="t">${pct(o.tie)} empate</span><span class="l">${pct(o.lose)} derrota</span></div>
+        <div class="sc-odds" title="Chance calculada antes da luta (300 simulações)"><span class="w">${pct(o.win)}<i> vitória</i></span><span class="t">${pct(o.tie)}<i> empate</i></span><span class="l">${pct(o.lose)}<i> derrota</i></span></div>
       </div>
       <div class="sc-side foe"><span class="sc-h" title="Vida total">${foe.hp}</span><span class="sc-a" title="Ataque total">${foe.atk}</span><span class="sc-n">${foe.n}<small>cartas</small></span></div>
     </div>`;
     return `${score}${pk(youKey, 'Você', 'me')}${pk(oppKey, esc(oppName), 'foe')}
-      <div class="title">RODADA ${rep.round} · COMBATE</div>
+      <div class="title">${rIcon(campo)}<b>Reino ${campo === 'ar' || campo === 'fogo' ? 'do' : 'da'} ${REALMS[campo].name}</b><small>Rodada ${rep.round}</small></div>
       <div class="side-name">${esc(oppName)}</div>
       <div class="crow far">${row(f[oppKey])}</div>
       <div class="mid"><div class="cnote">${final ? `<span class="banner ${res}">${rep.result.toUpperCase()}</span>${rep.dmg && rep.result !== 'empate' ? `<div class="note" style="font-size:14px;margin-top:8px">${rep.result === 'vitória' ? 'causou' : 'sofreu'} ${rep.dmg} de dano</div>` : ''}` : esc(f.note)}</div></div>
@@ -590,6 +594,7 @@ function playReplay(rep, onDone, fromLivro = false) {
     if (hl.atk && now.get('c' + hl.atk) && now.get('c' + hl.def)) {
       const a = now.get('c' + hl.atk), d = now.get('c' + hl.def);
       SFX.swing();
+      Scene.hand(f[youKey].some(m => m.cuid === hl.atk) ? 'push' : 'recuo');
       FX.attack(a, d, UI.speed, () => {
         SFX.hit();
         if (hl.dmgD) d.insertAdjacentHTML('beforeend', `<div class="dmg">-${hl.dmgD}</div>`);
@@ -602,8 +607,8 @@ function playReplay(rep, onDone, fromLivro = false) {
     } else if (/Reação do Éter/.test(f.note)) { SFX.reaction(); }
     if (hl.poker) { (hl.pokerCards || []).forEach(cu => { const c = now.get('c' + cu); if (c) FX.burst(c, '#43f0d0'); }); const nm = (POKER_HANDS.find(h => h.id === hl.poker) || {}).name; FX.floatText(innerWidth / 2, hl.side === youKey ? innerHeight * 0.66 : innerHeight * 0.3, nm, 'big'); SFX.triple(); }
     if (done) {
-      if (rep.result === 'vitória') { SFX.win(); FX.particles(innerWidth / 2, innerHeight / 2, { color: '#43f0d0', count: 40, spread: 260, size: 6, shape: 'shard', dur: 1200 }); }
-      else if (rep.result === 'derrota') SFX.lose();
+      if (rep.result === 'vitória') { SFX.win(); Scene.hand('cast'); FX.particles(innerWidth / 2, innerHeight / 2, { color: '#43f0d0', count: 40, spread: 260, size: 6, shape: 'shard', dur: 1200 }); }
+      else if (rep.result === 'derrota') { SFX.lose(); Scene.hand('slam'); }
     }
   }
 
@@ -614,7 +619,7 @@ function playReplay(rep, onDone, fromLivro = false) {
     else if (!fromLivro) t = setTimeout(() => { if (document.body.contains(el) && !paused) close(); }, 3000);
   }
   function close() { clearTimeout(t); el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250 }).onfinish = () => { el.remove(); document.body.classList.remove('in-combat'); if (fromLivro) document.body.classList.remove('camera'); onDone && onDone(); }; }
-  if (fromLivro) document.body.classList.add('camera');
+  if (fromLivro) Scene.duelo(campo);
   el.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     SFX.click();
@@ -719,7 +724,13 @@ function doReroll() {
   if (!doAction(() => ACTIONS.reroll(G.human), 'Ouro insuficiente para renovar', { kind: 'reroll', sound: 'reroll' })) return;
   FX.flip('.d-roll .disc svg'); Scene.hand('sweep');
 }
-function toggleGrim() { UI.grim = !UI.grim; UI.grimAnim = UI.grim; SFX.page(); render(); UI.grimAnim = false; }
+function toggleGrim() {
+  const x0 = $('.counter')?.getBoundingClientRect().left;
+  UI.grim = !UI.grim; UI.grimAnim = UI.grim; SFX.page(); render(); UI.grimAnim = false;
+  // a mesa desliza para abrir espaço ao livro
+  const dx = x0 - $('.counter')?.getBoundingClientRect().left;
+  if (Math.abs(dx) > 1 && innerWidth > 760) document.querySelectorAll('.counter, .arena, .counter-head, .handwrap').forEach(el => el.animate([{ transform: `translateX(${dx}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.85,.3,1)' }));
+}
 const keyRect = key => { const e = document.querySelector(`[data-key="${key}"]`); return e ? e.getBoundingClientRect() : null; };
 
 document.addEventListener('click', e => {
@@ -1110,7 +1121,7 @@ function hideInspector() { clearTimeout(UI.insT); UI.insEl = null; const ins = $
 document.addEventListener('mouseover', e => {
   $('#tip').hidden = true;
   if (PD.st || Date.now() < (UI.insMute || 0)) return hideInspector(); // segurando, arrastando ou acabou de soltar: sem visor
-  const el = e.target.closest('.card[data-card], .card[data-spell], .card[data-mago], .c-card[data-card]');
+  const el = e.target.closest('.card[data-card], .card[data-spell], .card[data-mago], .c-card[data-card], .vira-carta[data-card]');
   if (!el || !el.closest('#app, .combat-view, #modal')) return hideInspector();
   if (UI.insEl === el) return;
   clearTimeout(UI.insT);

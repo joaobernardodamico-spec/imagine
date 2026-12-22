@@ -435,16 +435,18 @@ const Scene = (() => {
     if (t - last < 33) return; // ~30fps basta
     last = t;
     ctx.clearRect(0, 0, w, h);
+    // na luta as partículas viram brasa, gota, luz ou folha do reino
+    const luta = document.body.classList.contains('camera'), hue = luta ? HUE[document.body.dataset.campo] : null, k = luta ? 1.5 : 1;
     for (const p of parts) {
-      p.y -= p.vy; p.sway += p.sp; p.x += Math.sin(p.sway) * 0.4 * devicePixelRatio;
+      p.y -= p.vy * (luta ? 2.2 : 1); p.sway += p.sp; p.x += Math.sin(p.sway) * 0.4 * devicePixelRatio;
       if (p.y < -20) Object.assign(p, spawn(false));
       const tw = 0.6 + 0.4 * Math.sin(p.sway * 3);
       ctx.beginPath();
-      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4);
-      g.addColorStop(0, `hsla(${p.hue},90%,75%,${p.a * tw})`);
-      g.addColorStop(1, `hsla(${p.hue},90%,60%,0)`);
+      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4 * k);
+      g.addColorStop(0, `hsla(${hue ?? p.hue},95%,75%,${p.a * tw})`);
+      g.addColorStop(1, `hsla(${hue ?? p.hue},95%,60%,0)`);
       ctx.fillStyle = g;
-      ctx.arc(p.x, p.y, p.r * 4, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, p.r * 4 * k, 0, Math.PI * 2);
       ctx.fill();
     }
   }
@@ -452,7 +454,7 @@ const Scene = (() => {
     // a taverna é sempre a mesma cena; as luzes tremem por cima da pintura (posições em px da arte, 1672×941)
     const mesa = document.createElement('div'); mesa.id = 'mesa';
     const luzes = [[98, 205], [250, 540], [1515, 460], [757, 338], [640, 318], [1296, 338], [1225, 205], [1655, 165], [567, 118], [461, 218], [1381, 80]];
-    mesa.innerHTML = `<div class="cena">${luzes.map(([x, y], i) => `<i class="luz" style="left:${x / 16.72}%;top:${y / 9.41}%;animation-delay:${-i * 0.7}s;animation-duration:${2.2 + (i % 4) * 0.5}s"></i>`).join('')}</div>`;
+    mesa.innerHTML = `<div class="cena">${['fogo', 'agua', 'ar', 'terra'].map(r => `<div class="campo" data-r="${r}"></div>`).join('')}<i class="anel"></i>${luzes.map(([x, y], i) => `<i class="luz" style="left:${x / 16.72}%;top:${y / 9.41}%;animation-delay:${-i * 0.7}s;animation-duration:${2.2 + (i % 4) * 0.5}s"></i>`).join('')}</div>`;
     document.body.prepend(mesa);
     // mãos do Feiticeiro e objetos que reagem ao clique
     const maos = document.createElement('div'); maos.id = 'maos';
@@ -487,6 +489,22 @@ const Scene = (() => {
     raf = requestAnimationFrame(frame);
     document.addEventListener('visibilitychange', () => { if (document.hidden) cancelAnimationFrame(raf); else raf = requestAnimationFrame(frame); });
   }
+  // campo de batalha: durante a luta a madeira da mesa vira o mapa do reino da Vira
+  const HUE = { fogo: 18, agua: 200, ar: 46, terra: 135 };
+  const campoEl = r => document.querySelector(`#mesa .campo[data-r="${r}"]`);
+  function prepara(r) { const c = campoEl(r); if (c && !c.style.backgroundImage) c.style.backgroundImage = `url('assets/ui/campo-${r}.webp')`; }
+  function duelo(r) {
+    prepara(r);
+    document.querySelectorAll('#mesa .campo').forEach(c => c.classList.toggle('vez', c.dataset.r === r));
+    document.body.dataset.campo = r;
+    void document.body.offsetWidth;
+    document.body.classList.add('camera');
+    SFX.campo(r); hand('cast');
+    const a = document.querySelector('#mesa .anel');
+    if (a) a.animate([{ transform: 'translate(-50%,-50%) scale(.02)', opacity: 1 }, { opacity: 1, offset: 0.6 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 0 }], { duration: 1150, easing: 'cubic-bezier(.45,.05,.4,1)' });
+    const m = document.querySelector('#mesa .cena').getBoundingClientRect(), cor = FX.REALM_HEX[r];
+    FX.particles(m.left + m.width * 0.512, m.top + m.height * 0.6, { color: cor, count: 34, spread: 330, size: 8, shape: 'shard', rise: 50, dur: 1300 });
+  }
   // gestos das mãos
   function hand(kind) {
     const [e, d] = document.querySelectorAll('#maos .m');
@@ -495,6 +513,8 @@ const Scene = (() => {
     if (kind === 'grab') go(d, 'translate(-24%,-15%) rotate(-7deg)', 640);
     else if (kind === 'push') { go(e, 'translate(13%,-10%) rotate(4deg)'); go(d, 'translate(-13%,-10%) rotate(-4deg)'); }
     else if (kind === 'sweep') { go(e, 'translate(26%,-13%) rotate(10deg)', 560); go(d, 'translate(-9%,-5%) rotate(-3deg)', 560); }
+    else if (kind === 'cast') { go(e, 'translate(9%,-17%) rotate(6deg)', 1150); go(d, 'translate(-9%,-17%) rotate(-6deg)', 1150); }
+    else if (kind === 'recuo') { go(e, 'translate(-5%,5%) rotate(-2deg)', 420); go(d, 'translate(5%,5%) rotate(2deg)', 420); }
     else { go(e, 'translate(5%,11%)', 340); go(d, 'translate(-5%,11%)', 340); }
   }
   // portões: fecham, o selo gira, a tela troca por trás e eles se abrem para a taverna
@@ -521,5 +541,5 @@ const Scene = (() => {
       setTimeout(() => g.remove(), 1150);
     }, 1120);
   }
-  return { init, hand, gate };
+  return { init, hand, gate, prepara, duelo };
 })();

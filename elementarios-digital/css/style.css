@@ -437,9 +437,6 @@ body.in-combat #app { visibility: hidden; }
 
 /* ───────── mesa da taverna (muda com o reino do Vira) */
 #mesa { position: fixed; inset: 0; z-index: -3; pointer-events: none; }
-#mesa div { position: absolute; inset: -2%; background: center 38% / cover no-repeat; opacity: 0; transition: opacity 1.4s ease; animation: breathe 30s ease-in-out infinite alternate; }
-body:not(.menu):not([data-mesa]) #mesa .m-neutra { opacity: 1; }
-body[data-mesa="fogo"] #mesa .m-fogo, body[data-mesa="agua"] #mesa .m-agua, body[data-mesa="ar"] #mesa .m-ar, body[data-mesa="terra"] #mesa .m-terra { opacity: 1; }
 body:not(.menu)::before { opacity: 0; }
 body:not(.menu)::after {
   background:
@@ -819,9 +816,10 @@ body.in-combat .tip { z-index: 95; }
 .sc-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px 0 0 6px; background: linear-gradient(90deg, #1fc2a7, #43f0d0); box-shadow: 0 0 10px #43f0d0; transition: width .45s ease; }
 .sc-bar b { position: absolute; top: 50%; width: 4px; height: 18px; transform: translate(-50%, -50%); background: #fff; border-radius: 2px; box-shadow: 0 0 8px #fff; transition: left .45s ease; }
 .sc-odds { display: flex; justify-content: space-between; font: 700 11px Sora; letter-spacing: .03em; }
-.sc-odds .w { color: #8ffbe7; } .sc-odds .t { color: var(--mute); } .sc-odds .l { color: #ff9aa6; }
+.sc-odds i { font-style: normal; } .sc-odds .w { color: #8ffbe7; } .sc-odds .t { color: var(--mute); } .sc-odds .l { color: #ff9aa6; }
 @media (max-width: 760px) {
   .score { top: 4px; width: calc(100% - 12px); padding: 6px 8px; gap: 8px; }
+  .sc-side { gap: 5px; } .sc-odds i { display: none; }
   .sc-a, .sc-h { width: 32px; height: 32px; font-size: 13px; } .sc-n { font-size: 14px; } .sc-odds { font-size: 9px; }
   .combat-view { padding-top: 64px; }
   .combat-view .pk { top: 62px; }
