@@ -412,7 +412,7 @@ body.in-combat #app { visibility: hidden; }
 .toast { position: fixed; z-index: 90; left: 50%; bottom: 28px; transform: translateX(-50%); padding: 10px 20px; border: 1px solid var(--ruby); border-radius: 3px; background: rgba(30,4,8,.92); color: #ffd0d6; animation: fadein .2s; }
 
 @media (max-width: 1280px) { :root { --cw: 90px; } .grim { width: 280px; } }
-@media (max-width: 1000px) {
+@media (min-width: 761px) and (min-aspect-ratio: 1001/1000) and (max-width: 1000px) {
   body { overflow: auto; }
   .game { height: auto; }
   .main, .main.nogrim { grid-template-columns: 1fr; }
@@ -591,72 +591,10 @@ body:not(.menu) .arena { background: radial-gradient(ellipse at 50% 60%, rgba(2,
 .pk .chip { width: 30px; height: 42px; } .pk .chip b { font-size: 15px; margin: 0; color: #fff; text-shadow: none; } .pk .chip .sym { width: 15px; height: 15px; }
 .pk.none { opacity: .55; } .pk.none b { color: var(--mute); margin-bottom: 0; text-shadow: none; }
 
-/* ═════════════════════ celular ═════════════════════ */
-@media (max-width: 760px) {
-  :root { --cw: 64px; }
-  body { overflow: auto; }
-  .game { height: auto; min-height: 100vh; }
-  .hud { grid-template-columns: auto 1fr; grid-template-areas: "logo right" "res res"; padding: 8px 8px 4px; gap: 6px; position: sticky; top: 0; z-index: 20; background: rgba(2,7,6,.94); }
-  .logo { display: none; } .logo-e { display: block; height: 30px; grid-area: logo; }
-  .hud-right { grid-area: right; justify-content: flex-end; gap: 5px; }
-  .res { grid-area: res; flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; gap: 5px; padding-bottom: 2px; }
-  .gem { font-size: 13px; padding: 3px 8px 3px 4px; gap: 4px; } .gem small { display: none; }
-  .gem .sym, .gem svg { width: 16px !important; height: 16px !important; }
-  .round-plate small { display: none; } .round-plate b { font-size: 16px; }
-  .btn.icon { width: 30px; height: 30px; } .btn.icon svg { width: 15px; height: 15px; }
-  .timer { width: 34px; height: 34px; font-size: 11px; }
-  .btn.cast { padding: 8px 14px; font-size: 12px; } kbd { display: none; }
-  .main, .main.nogrim { grid-template-columns: 1fr; padding: 0 8px 90px; gap: 8px; }
-  .table { position: static; }
-  .table .tbl { position: static; width: auto !important; display: flex; gap: 4px; overflow-x: auto; padding: 2px; background: none !important; border: 0 !important; box-shadow: none !important; }
-  .table .opp { flex: none; }
-  .table.open .opp { grid-template-columns: 40px; justify-items: center; padding: 6px 4px; }
-  .table.open .opp > div:not(.medal), .table.open .opp .hpv, .table.open .opp .bar, .table.open .tbl > .label { display: none; }
-  .table.open .hpmini { display: block; }
-  .relic-dock { position: fixed; left: 10px; bottom: 12px; width: 62px !important; z-index: 30; }
-  .relic-dock .relic-t { display: none !important; }
-  .relic { width: 46px; height: 46px; }
-  .topline { grid-template-columns: 1fr; } .heroplate { display: none; }
-  .vira { padding: 6px 10px; } .vira .t { font-size: 11px; } .vira .t b { font-size: 14px; }
-  .counter-head { flex-wrap: wrap; gap: 6px; } .counter-head .label { flex-basis: 100% !important; }
-  .counter { flex-direction: column; align-items: stretch; padding: 16px 8px 14px; gap: 12px; }
-  .counter .shoprow { overflow-x: auto; padding-top: 12px; gap: 10px; min-height: 0; }
-  .counter .spells { border-left: 0; border-top: 1px solid var(--line); padding: 14px 0 0; }
-  .arena { transform: perspective(900px) rotateX(12deg); flex-wrap: wrap; gap: 14px 8px; padding: 16px 6px 20px; border-radius: 20px; min-height: calc(var(--ch) + 30px); }
-  .handwrap { grid-template-columns: 1fr; }
-  .portal { display: none; }
-  .hand { justify-content: flex-start; overflow-x: auto; padding: 14px 4px 6px; }
-  .card .rk { font-size: 22px; bottom: 30px; } .card .nm { font-size: 11px; bottom: 16px; }
-  .card .atk, .card .hp { width: 22px; height: 22px; font-size: 11px; bottom: -7px; }
-  .card .acts { left: 3px; right: 3px; } .card .acts button { font-size: 9px; padding: 3px 0; }
-  .card .cost { font-size: 10px; padding: 1px 6px 1px 3px; } .card .pin { width: 20px; height: 20px; }
-  .card .kw i { width: 14px; height: 14px; } .card .tier i { width: 4px; height: 4px; }
-  .grim { inset: 0; width: auto; border-radius: 0; }
-  .grim-tab { top: auto; bottom: 12px; transform: none; border-radius: 50%; border: 1px solid var(--line-2); right: 10px; padding: 14px; }
-  .grim-tab span { display: none; }
-  .combat-view { display: flex; flex-direction: column; justify-content: space-between; padding: 10px 6px; --cw: 52px; }
-  .combat-view .crow { flex-wrap: wrap; justify-content: center; gap: 12px 6px; padding: 6px; min-height: 0; }
-  .combat-view .crow.far, .combat-view .crow.near { transform: none; }
-  .combat-view .cnote { font-size: 16px; }
-  .combat-view .ctrl { flex-wrap: wrap; justify-content: center; }
-  .pokerside { position: static; transform: none; flex-direction: row; gap: 6px; max-width: none; width: 100%; }
-  .pk { flex: 1; padding: 6px 8px; } .pk b { font-size: 13px; margin-bottom: 4px; }
-  .pk .chip { width: 20px; height: 28px; } .pk .chip b { font-size: 10px; } .pk .chip .sym { width: 10px; height: 10px; }
-  .banner { font-size: 16px; padding: 8px 22px; }
-  .fx-cine .frame { width: 96vw; } .fx-cine .cap b { font-size: 24px; }
-  .splash { padding: 12px; } .splash .biglogo { width: 82vw; } .splash .tag { margin-bottom: 16px; letter-spacing: .3em; }
-  .box { padding: 16px 14px; } .box h2 { font-size: 22px; }
-  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .hero { width: auto; padding: 14px 10px; } .hero h3 { font-size: 17px; } .hero p { font-size: 11px; }
-  .hero .crest.relic { width: 54px; height: 54px; }
-  .tip { display: none !important; }
-}
 @media (max-aspect-ratio: 1/1) { body.menu::before { background-image: url('../assets/ui/poster.webp'); background-position: center top; } }
 
-@media (max-width: 760px) { .counter .shoprow, .hand, .counter .spells, .res, .table .tbl { overflow-y: hidden; } .counter .spells { overflow-x: auto; padding-top: 16px; } }
 
 .hud > *, .main > *, .stage > *, .counter > * { min-width: 0; }
-@media (max-width: 760px) { html, body { overflow-x: hidden; } .game, .main, .hud { max-width: 100vw; } }
 
 /* Manilha: anel de fogo (o anel é mascarado; o brilho fica no pai, fora da máscara) */
 .card .flame { position: absolute; inset: -5px; z-index: 5; pointer-events: none; border-radius: 15px; background: none; padding: 0;
@@ -672,7 +610,6 @@ body:not(.menu) .arena { background: radial-gradient(ellipse at 50% 60%, rgba(2,
 @keyframes tongue { to { transform: scaleY(1.5) translateY(-3px); opacity: .5; } }
 @keyframes flicker { 50% { opacity: .85; } }
 
-@media (max-width: 760px) { .table { display: flex; gap: 6px; align-items: center; } .table .tbl { flex: 1; min-width: 0; } .relic-dock { position: static !important; flex: none; width: 58px !important; padding: 4px; } .relic { width: 42px; height: 42px; } }
 
 /* ═════════════════════ Compêndio: HUD fixo à direita ═════════════════════ */
 .main, .main.nogrim { grid-template-columns: 70px 1fr 268px; }
@@ -705,9 +642,8 @@ body:not(.menu) .arena { background: radial-gradient(ellipse at 50% 60%, rgba(2,
 .c-card.up { box-shadow: inset 0 0 0 1px rgba(125,255,168,.5); }
 .c-card.man { box-shadow: inset 0 0 0 1px var(--realm), 0 0 8px -2px var(--realm); }
 @media (max-width: 1200px) { .main, .main.nogrim { grid-template-columns: 70px 1fr 230px; } }
-@media (max-width: 760px) { .comp { display: none; } .main, .main.nogrim { grid-template-columns: 1fr; } }
 
-@media (min-width: 761px) { .grim-tab { display: none; } }
+@media (min-width: 761px) and (min-aspect-ratio: 1001/1000) { .grim-tab { display: none; } }
 
 /* Compêndio v2: blocos com o rosto do personagem (estilo tracker) */
 .c-tiers { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; margin-bottom: 6px; }
@@ -741,7 +677,6 @@ body:not(.menu) .arena { background: radial-gradient(ellipse at 50% 60%, rgba(2,
 
 /* ═════════════════════ segurar e arrastar ═════════════════════ */
 .counter .card, .arena .card, .hand .card { cursor: grab; touch-action: none; }
-@media (max-width: 760px) { .counter .card, .hand .card { touch-action: pan-x; } }
 .pd-ghost { position: fixed; left: 0; top: 0; z-index: 90; pointer-events: none; margin: 0; cursor: grabbing;
   box-shadow: 0 0 0 2px var(--realm), 0 0 30px -4px var(--realm), 0 30px 50px rgba(0,0,0,.7) !important; transition: none !important; }
 .pd-ghost .acts, .pd-ghost .pin, .pd-ghost .flame { display: none !important; }
@@ -791,14 +726,6 @@ body.pdrag[data-pdz="hand"] .hand { outline: 2px solid var(--teal); outline-offs
 .combat-view .pk.lit { animation: pklit .9s ease-out; }
 @keyframes pklit { 0% { transform: translateY(-50%) scale(1); } 30% { transform: translateY(-50%) scale(1.12); filter: brightness(1.8); } 100% { transform: translateY(-50%) scale(1); } }
 @media (max-width: 1100px) { .combat-view .pk { width: 190px; padding: 12px; } .combat-view .pk b { font-size: 22px; } .combat-view .pk .chip { width: 28px; height: 40px; } .combat-view .pk .chip b { font-size: 14px; } .pk-txt { display: none; } }
-@media (max-width: 760px) {
-  .combat-view { padding-top: 96px; }
-  .combat-view .pk { top: 8px; transform: none; width: calc(50% - 12px); padding: 8px; }
-  .combat-view .pk-me { left: 6px; } .combat-view .pk-foe { right: 6px; }
-  .combat-view .pk b { font-size: 15px; margin: 3px 0 5px; } .pk-bars { margin-bottom: 5px; } .pk-bars i { height: 4px; }
-  .combat-view .pk .chip { width: 20px; height: 28px; border-width: 1px; } .combat-view .pk .chip b { font-size: 10px; } .combat-view .pk .chip .sym { width: 10px; height: 10px; }
-  .combat-view .pk.lit { animation: none; }
-}
 /* dica da carta também no combate */
 body.in-combat .tip { z-index: 95; }
 
@@ -817,16 +744,7 @@ body.in-combat .tip { z-index: 95; }
 .sc-bar b { position: absolute; top: 50%; width: 4px; height: 18px; transform: translate(-50%, -50%); background: #fff; border-radius: 2px; box-shadow: 0 0 8px #fff; transition: left .45s ease; }
 .sc-odds { display: flex; justify-content: space-between; font: 700 11px Sora; letter-spacing: .03em; }
 .sc-odds i { font-style: normal; } .sc-odds .w { color: #8ffbe7; } .sc-odds .t { color: var(--mute); } .sc-odds .l { color: #ff9aa6; }
-@media (max-width: 760px) {
-  .score { top: 4px; width: calc(100% - 12px); padding: 6px 8px; gap: 8px; }
-  .sc-side { gap: 5px; } .sc-odds i { display: none; }
-  .sc-a, .sc-h { width: 32px; height: 32px; font-size: 13px; } .sc-n { font-size: 14px; } .sc-odds { font-size: 9px; }
-  .combat-view { padding-top: 64px; }
-  .combat-view .pk { top: 62px; }
-  .combat-view .crow.far { margin-top: 90px; }
-}
-
-@media (min-width: 761px) { .combat-view { padding-top: 96px; } .score { top: 14px; } .combat-view .title { position: absolute; top: 2px; left: 50%; transform: translateX(-50%); font-size: 10px; opacity: .7; } }
+@media (min-width: 761px) and (min-aspect-ratio: 1001/1000) { .combat-view { padding-top: 96px; } .score { top: 14px; } .combat-view .title { position: absolute; top: 2px; left: 50%; transform: translateX(-50%); font-size: 10px; opacity: .7; } }
 
 /* ═════════════════════ v0.7: tela limpa, cartas maiores, visor e HUD da comp ═════════════════════ */
 :root { --cw: 118px; }
@@ -897,7 +815,6 @@ body:not(.menu)::after { background: radial-gradient(ellipse 75% 60% at 50% 45%,
 .in-meta { font-size: 10px; color: var(--mute); text-align: center; }
 @media (max-height: 820px) { :root { --cw: 104px; } .hand .card { --cw: 94px; } .in-art { height: 270px; } }
 @media (max-width: 1200px) { .main, .main.nogrim { grid-template-columns: 70px 1fr 220px; } }
-@media (max-width: 760px) { .rcol { display: none; } #inspect { display: none !important; } .main, .main.nogrim { grid-template-columns: 1fr; } }
 /* v0.7 ajustes de altura */
 .stage { gap: 6px; }
 .arena { min-height: calc(var(--ch) + 24px); padding: 10px; }
@@ -950,7 +867,6 @@ body:not(.menu)::after { background: radial-gradient(ellipse 75% 55% at 50% 40%,
 .counter.frozen { box-shadow: inset 0 0 0 1px rgba(191,233,255,.6), inset 0 0 44px rgba(150,215,255,.22); }
 .btn.ice.on { background: linear-gradient(135deg, #eaf8ff, #8fd3ff); color: #062033; border-color: #eaf8ff; box-shadow: 0 0 16px rgba(150,215,255,.7); }
 .pd-ghost .frz, .pd-ghost .trio { display: none !important; }
-@media (max-width: 760px) { .card .frz { width: 22px; height: 22px; opacity: 1; } .card .trio { top: 16px; font-size: 8px; padding: 0 5px; } }
 
 /* Grimório: carta do Ciclo (desempate) */
 .ciclo { display: grid; grid-template-columns: 76px 1fr; gap: 10px; align-items: start; padding: 8px; margin-bottom: 4px; border-radius: 6px;
@@ -1028,7 +944,7 @@ body:not(.menu)::after { background: radial-gradient(ellipse 75% 55% at 50% 40%,
 .ch-vira span { display: block; margin-top: 3px; font-size: 10.5px; line-height: 1.4; color: var(--mute); }
 .ch-vira em { font-style: normal; color: var(--teal); }
 .ch-title small { font: 500 10px Sora; letter-spacing: 0; text-transform: none; color: var(--mute); margin-left: 6px; }
-@media (min-width: 761px) {
+@media (min-width: 761px) and (min-aspect-ratio: 1001/1000) {
   .topline, .portal, .counter-head > .label, .counter-head .tiers, .stage > .label.c { display: none; }
   .handwrap { grid-template-columns: minmax(0, 1fr); }
   .counter-head { justify-content: center; gap: 8px; }

@@ -492,7 +492,7 @@ const Scene = (() => {
   // campo de batalha: durante a luta a madeira da mesa vira o mapa do reino da Vira
   const HUE = { fogo: 18, agua: 200, ar: 46, terra: 135 };
   const campoEl = r => document.querySelector(`#mesa .campo[data-r="${r}"]`);
-  function prepara(r) { const c = campoEl(r); if (c && !c.style.backgroundImage) c.style.backgroundImage = `url('assets/ui/campo-${r}.webp')`; }
+  function prepara(r) { const c = campoEl(r); if (!c || c.dataset.ok) return; c.dataset.ok = 1; ['', '-m'].forEach(k => c.style.setProperty('--arte' + k, `url('${new URL(`assets/ui/campo-${r}${k}.webp`, document.baseURI)}')`)); } // -m: versão em pé, para o celular
   function duelo(r) {
     prepara(r);
     document.querySelectorAll('#mesa .campo').forEach(c => c.classList.toggle('vez', c.dataset.r === r));
@@ -503,7 +503,8 @@ const Scene = (() => {
     const a = document.querySelector('#mesa .anel');
     if (a) a.animate([{ transform: 'translate(-50%,-50%) scale(.02)', opacity: 1 }, { opacity: 1, offset: 0.6 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 0 }], { duration: 1150, easing: 'cubic-bezier(.45,.05,.4,1)' });
     const m = document.querySelector('#mesa .cena').getBoundingClientRect(), cor = FX.REALM_HEX[r];
-    FX.particles(m.left + m.width * 0.512, m.top + m.height * 0.6, { color: cor, count: 34, spread: 330, size: 8, shape: 'shard', rise: 50, dur: 1300 });
+    const pe = emPe();
+    FX.particles(m.left + m.width * (pe ? 0.5 : 0.512), m.top + m.height * (pe ? 0.47 : 0.6), { color: cor, count: 34, spread: 330, size: 8, shape: 'shard', rise: 50, dur: 1300 });
   }
   // gestos das mãos
   function hand(kind) {
