@@ -8,6 +8,8 @@
   --ch: calc(var(--cw) * 1.42);
   --ouro: #d9a441;
   --ouro-claro: #ffe2a0;
+  --vida: #4dff57;
+  --ataque: #ff4b38;
 }
 
 /* ═════════ carta (vale em todo o jogo) ═════════
@@ -15,7 +17,7 @@
    A placa do valor cobre o número impresso no canto. Quando chegarem as ilustrações limpas,
    basta trocar os arquivos e apagar a regra que esconde .nm e .rl. */
 .card { --ch: calc(var(--cw) * 1.42); height: var(--ch); background-size: cover; background-position: center top; border-radius: calc(var(--cw) * .075); }
-.card::after { background: linear-gradient(180deg, transparent 60%, rgba(1,6,8,.82) 100%); }
+.card::after { background: linear-gradient(180deg, transparent 54%, rgba(1,3,5,.72) 78%, rgba(1,3,5,.95) 100%); }
 .card[data-card]:not([data-card=""]) .nm, .card.mago .nm, .card[data-card]:not([data-card=""]) .rl { display: none; }
 .card.mago { background-position: center 8%; background-size: 112%; }
 .card .rk { left: calc(var(--cw) * -.05); top: calc(var(--cw) * -.05); right: auto; bottom: auto; width: calc(var(--cw) * .43); height: calc(var(--cw) * .43); z-index: 6;
@@ -25,15 +27,25 @@
 .card .rk::before { z-index: -2; background: linear-gradient(150deg, #fff6da, var(--ouro) 38%, #6d4611 78%, var(--ouro-claro)); }
 .card .rk::after { z-index: -1; inset: calc(var(--cw) * .022); background: radial-gradient(circle at 32% 25%, color-mix(in srgb, var(--realm) 92%, #fff), color-mix(in srgb, var(--realm) 62%, #000) 55%, color-mix(in srgb, var(--realm) 26%, #000)); }
 .card .kw { top: calc(var(--cw) * .46); left: 3px; }
-.card .atk, .card .hp { width: calc(var(--cw) * .29); height: calc(var(--cw) * .29); font-size: calc(var(--cw) * .165); bottom: calc(var(--cw) * -.07); }
-.card .atk, .card .hp { z-index: 7; }
+/* ataque e vida: só o número, na letra do nível da carta */
+.card .atk, .card .hp { position: absolute; z-index: 7; bottom: calc(var(--cw) * .055); font: 800 calc(var(--cw) * var(--fn, .37))/.78 var(--display); letter-spacing: -.05em; color: var(--c); text-shadow: 0 0 calc(var(--cw) * .1) color-mix(in srgb, var(--c) 45%, transparent); }
+.card .atk { --c: var(--ataque); } .card .hp { --c: var(--vida); }
+.card .atk::before, .card .hp::before { content: attr(data-v); position: absolute; left: 0; top: 0; z-index: -1; -webkit-text-stroke: calc(var(--cw) * .085) #050202; text-shadow: 0 calc(var(--cw) * .03) calc(var(--cw) * .05) #000; }
+.card .duplo { --fn: .325; } .card .longo { --fn: .235; }
+.card .hp.buffed { --c: #86ff8c; } .card .atk.buffed { --c: #ff6a55; } .card .hp.hurt { --c: #b2e07c; }
+/* na mão a borda da tela corta a carta: os números sobem para a parte que aparece */
+.hand .card .atk, .hand .card .hp { --fn: var(--fm, .32); transition: bottom .2s; bottom: calc(var(--ch) - var(--vis) + var(--k2, 0) * var(--arco) + max(var(--k, 0), -1 * var(--k, 0)) * var(--giro) * var(--cw) * .0094 + var(--cw) * .045); }
+.hand .card .longo { --fn: .235; }
+.cor-a { color: var(--ataque); } .cor-v { color: var(--vida); } .cor-a svg, .cor-v svg { display: block; width: 18px; height: 18px; }
+.sc-a, .sc-h { min-width: 40px; text-align: center; font: 800 27px/1 var(--display); letter-spacing: -.03em; text-shadow: 0 2px 3px #000; } .sc-a { color: var(--ataque); } .sc-h { color: var(--vida); }
+.sc-a small, .sc-h small { display: block; margin-top: 2px; font: 600 9px Sora; letter-spacing: 0; color: var(--mute); }
 .card .evo-tag { left: auto; right: calc(var(--cw) * .04); transform: none; z-index: 8; }
 .card .evo-ring::after { opacity: .5; }
 .card .rk { z-index: 7; }
-.card .atk { left: calc(var(--cw) * -.05); } .card .hp { right: calc(var(--cw) * -.05); }
-.card .tier { top: auto; left: 50%; bottom: 6px; transform: translateX(-50%); }
+.card .atk { left: calc(var(--cw) * .06); } .card .hp { right: calc(var(--cw) * .07); }
+.card .tier { top: auto; left: 50%; bottom: -3px; z-index: 8; transform: translateX(-50%); }
 .card .tier i { width: 5px; height: 5px; }
-.card .trio { top: auto; bottom: 17px; }
+.card .trio { top: auto; bottom: calc(var(--cw) * .42); }
 .card .cost { background: linear-gradient(180deg, #2a1c07, #0f0902); border-color: var(--ouro); box-shadow: 0 3px 8px rgba(0,0,0,.55); }
 .ei { display: inline-flex; align-items: center; gap: 1px; } .ei + .ei { margin-left: 4px; } .ei .sym { width: 1.15em !important; height: 1.15em !important; flex: none; }
 .card.spell .nm { bottom: 18%; font-size: calc(var(--cw) * .14); }
@@ -200,14 +212,19 @@ body[data-campo="fogo"] { --reino: var(--fogo); } body[data-campo="agua"] { --re
 
   /* ── a sua mão: leque na borda de baixo */
   /* --vis: quanto da carta aparece; em tela baixa aparece menos, para não cobrir os botões */
-  .handwrap { --vis: max(calc(72 * var(--su)), min(calc(108 * var(--su)), calc(30vh - 147 * var(--su)))); position: absolute; left: 0; right: 0; bottom: 0; height: 0; display: block; z-index: 10; }
+  .handwrap { --giro: 2.6; --arco: calc(2.4 * var(--su)); --vis: max(calc(72 * var(--su)), min(calc(108 * var(--su)), calc(30vh - 147 * var(--su)))); position: absolute; left: 0; right: 0; bottom: 0; height: 0; display: block; z-index: 10; }
+  @media (max-height: 740px) { .handwrap { --giro: 1; --arco: calc(.3 * var(--su)); --fm: .27; } }
   .handwrap > .hand { position: absolute; left: 50%; bottom: calc(var(--vis) - 182 * var(--su)); transform: translateX(-50%); display: flex; gap: 0; padding: 0; min-height: 0; overflow: visible; }
-  .hand .card { --cw: calc(128 * var(--su)); transform: none; margin-left: calc(var(--gap, 8) * var(--su)); rotate: calc(var(--k, 0) * 2.6deg); translate: 0 calc(var(--k2, 0) * 2.4 * var(--su)); transform-origin: 50% 130%;
+  .hand .card { --cw: calc(128 * var(--su)); transform: none; margin-left: calc(var(--gap, 8) * var(--su)); rotate: calc(var(--k, 0) * var(--giro) * 1deg); translate: 0 calc(var(--k2, 0) * var(--arco)); transform-origin: 50% 130%;
     transition: translate .2s cubic-bezier(.2,.9,.3,1.15), rotate .2s, scale .2s cubic-bezier(.2,.9,.3,1.15), box-shadow .16s, filter .16s; }
   .hand .card:first-child { margin-left: 0; }
   .hand .card:hover { transform: none; rotate: 0deg; translate: 0 calc(var(--vis) - 200 * var(--su)); scale: 1.14; z-index: 20; box-shadow: 0 0 0 1px #000, 0 0 0 2px var(--realm), 0 0 calc(34 * var(--su)) -4px var(--realm), 0 22px 40px rgba(0,0,0,.75); }
-  .hand .card:hover ~ .card { translate: calc(24 * var(--su)) calc(var(--k2, 0) * 2.4 * var(--su)); }
-  .hand .card:has(~ .card:hover) { translate: calc(-24 * var(--su)) calc(var(--k2, 0) * 2.4 * var(--su)); }
+  /* carta coberta pela vizinha: a vida chega para perto do ataque, na parte que aparece */
+  .hand .card:not(:last-child) .hp { right: calc(var(--cw) * .06 + max(0, -1 * var(--gap, 0)) * var(--su)); }
+  .hand .card .duplo { --fn: min(var(--fm, .32), .29); }
+  .hand .card:hover :is(.atk, .hp) { bottom: calc(var(--cw) * .055); } .hand .card:hover .hp { right: calc(var(--cw) * .07); }
+  .hand .card:hover ~ .card { translate: calc(24 * var(--su)) calc(var(--k2, 0) * var(--arco)); }
+  .hand .card:has(~ .card:hover) { translate: calc(-24 * var(--su)) calc(var(--k2, 0) * var(--arco)); }
 
   /* vender e queimar: dois selos na carta, sem caixa de texto por cima da arte */
   .card .acts { top: auto; bottom: 22%; left: 0; right: 0; transform: none; flex-direction: row; justify-content: center; gap: calc(var(--cw) * .1); }

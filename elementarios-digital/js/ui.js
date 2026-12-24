@@ -83,13 +83,17 @@ function toast(msg) {
 // ───────────────────────────── cartas
 const cardActs = (m, sv) => `<button class="b-sell" data-act="sell" data-uid="${m.uid}" title="Vender: +${sv} ouro">${ICON.sell()}<span>Vender +${sv}</span></button><button class="b-burn" data-act="burn" data-uid="${m.uid}" title="Queimar: +${m.golden ? 3 : 1} Éter de ${REALMS[m.realm].name}">${ICON.burn()}<span>Queimar +${m.golden ? 3 : 1} Éter</span></button>`;
 // leque da mão: ângulo e altura de cada carta
-const fan = (i, n) => { const k = i - (n - 1) / 2; return `--n:${n};--k:${k};--k2:${(k * k).toFixed(2)};--gap:${n > 1 ? Math.min(8, Math.floor((760 - 128 * n) / (n - 1))) : 0};`; };
+const fan = (i, n) => { const k = i - (n - 1) / 2; return `--n:${n};--k:${k};--k2:${(k * k * Math.min(1, 14 / ((n - 1) ** 2 || 1))).toFixed(2)};--gap:${n > 1 ? Math.min(8, Math.floor((760 - 128 * n) / (n - 1))) : 0};`; };
+// ataque (vermelho) e vida (verde): só o número; o data-v desenha o contorno por trás
+const numero = (tipo, v, cls) => `<div class="${tipo} ${cls}" data-v="${v}">${v}</div>`;
 function minionCard(m, zone, extra = {}) {
   const c = CARD_BY_ID[m.id];
   const kws = (m.kw instanceof Set ? [...m.kw] : m.kw || []);
   const classes = ['card', zone, extra.sm ? 'sm' : '', m.golden ? 'golden' : '', extra.trioReady ? 'trio-ready' : '', kws.includes('shield') ? 'shield' : '', kws.includes('taunt') ? 'taunt' : '',
     m.tribe === G.manilha && zone !== 'disc' ? 'manilha' : '', extra.cls || ''].join(' ');
   const mult = m.golden ? 2 : 1;
+  const digitos = `${m.atk}${Math.max(0, m.hp)}`.length; // 4 ou mais dígitos na carta: letra menor, para os dois números não se encostarem
+  const aperto = digitos > 4 ? 'longo' : digitos > 3 ? 'duplo' : '';
   const baseA = c ? c.atk * mult : m.atk, baseH = c ? c.hp * mult : m.hp;
   const tier = '<div class="tier">' + '<i></i>'.repeat(m.tier || 1) + '</div>';
   const kwIcons = kws.map(k => (ICON.kw[k] ? `<i title="${KEYWORDS[k].name}">${ICON.kw[k]}</i>` : '')).join('');
@@ -110,7 +114,7 @@ function minionCard(m, zone, extra = {}) {
     ${m.golden ? '<div class="evo-ring"></div><div class="evo-tag">EVO</div>' : ''}
     ${extra.trio ? `<div class="trio ${extra.trioReady ? 'ready' : ''}" title="${extra.trioReady ? 'Comprando esta, você faz a EVO (3 cópias)' : 'Cópias que você tem para a EVO'}">${extra.trio}</div>` : ''}
     ${m.tribe ? `<div class="rk">${rankLabel(m.tribe)}</div>` : ''}<div class="nm">${esc(m.name)}</div>
-    <div class="atk ${m.atk > baseA ? 'buffed' : ''}">${m.atk}</div><div class="hp ${m.hp < baseH ? 'hurt' : m.hp > baseH ? 'buffed' : ''}">${Math.max(0, m.hp)}</div>${acts}${dmg}${extra.after || ''}</div>`;
+    ${numero('atk', m.atk, `${aperto} ${m.atk > baseA ? 'buffed' : ''}`)}${numero('hp', Math.max(0, m.hp), `${aperto} ${m.hp < baseH ? 'hurt' : m.hp > baseH ? 'buffed' : ''}`)}${acts}${dmg}${extra.after || ''}</div>`;
 }
 
 function shopCard(p, s, owned = {}) {
@@ -292,7 +296,7 @@ function compHudHTML() {
     <div class="ch-title">Sua build <small>arena ${b.length}/${CONFIG.boardSize}</small></div>
     <div class="ch-hand ${ph.hand.rank ? '' : 'none'}"><small>Combinação</small><b>${ph.hand.name}</b>${ph.cards.length ? `<span class="chips">${ph.cards.map(chipOf).join('')}</span>` : ''}
       <span class="ch-bonus">${ph.hand.rank ? ph.hand.text : 'Monte pares, sequências ou flush na arena.'}</span></div>
-    <div class="pills">${pill('<i class="pa"></i>', atk, 'ataque')}${pill('<i class="ph"></i>', hp, 'vida')}</div>`;
+    <div class="pills">${pill(`<i class="cor-a">${SWORD}</i>`, atk, 'ataque')}${pill(`<i class="cor-v">${HEART}</i>`, hp, 'vida')}</div>`;
 
   const buffs = [];
   const man = b.filter(m => m.tribe === G.manilha).length;
@@ -581,12 +585,12 @@ function playReplay(rep, onDone, fromLivro = false) {
     const powMe = me.atk + me.hp, powFoe = foe.atk + foe.hp, share = powMe + powFoe ? powMe / (powMe + powFoe) : 0.5;
     const o = rep.odds;
     const score = `<div class="score">
-      <div class="sc-side me"><span class="sc-n">${me.n}<small>cartas</small></span><span class="sc-a" title="Ataque total">${me.atk}</span><span class="sc-h" title="Vida total">${me.hp}</span></div>
+      <div class="sc-side me"><span class="sc-n">${me.n}<small>cartas</small></span><span class="sc-a" title="Ataque total">${me.atk}<small>ataque</small></span><span class="sc-h" title="Vida total">${me.hp}<small>vida</small></span></div>
       <div class="sc-mid">
         <div class="sc-bar" title="Força na mesa (ataque + vida)"><i style="width:${(share * 100).toFixed(1)}%"></i><b style="left:${(share * 100).toFixed(1)}%"></b></div>
         <div class="sc-odds" title="Chance calculada antes da luta (300 simulações)"><span class="w">${pct(o.win)}<i> vitória</i></span><span class="t">${pct(o.tie)}<i> empate</i></span><span class="l">${pct(o.lose)}<i> derrota</i></span></div>
       </div>
-      <div class="sc-side foe"><span class="sc-h" title="Vida total">${foe.hp}</span><span class="sc-a" title="Ataque total">${foe.atk}</span><span class="sc-n">${foe.n}<small>cartas</small></span></div>
+      <div class="sc-side foe"><span class="sc-h" title="Vida total">${foe.hp}<small>vida</small></span><span class="sc-a" title="Ataque total">${foe.atk}<small>ataque</small></span><span class="sc-n">${foe.n}<small>cartas</small></span></div>
     </div>`;
     return `${score}${pk(youKey, 'Você', 'me')}${pk(oppKey, esc(oppName), 'foe')}
       <div class="title">${rIcon(campo)}<b>Reino ${campo === 'ar' || campo === 'fogo' ? 'do' : 'da'} ${REALMS[campo].name}</b><small>Rodada ${rep.round}</small></div>
